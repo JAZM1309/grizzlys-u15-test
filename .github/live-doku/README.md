@@ -50,6 +50,8 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.0.3.327 | – (nur Test) | 27.11.2026 | Weihnachtssymbole: Mützen passend gesetzt |
+| 2.0.2.326 | – (nur Test) | 27.11.2026 | Weihnachtliche Benachrichtigungs-Symbole |
 | 2.0.1.325 | – (nur Test) | 27.11.2026 | SpG-Logo im Spielplan versetzt |
 | 2.0.0.324 | – (nur Test) | 27.11.2026 | Version 2.0 – Vereinsdesign |
 | 1.76.6.323 | – (nur Test) | 27.11.2026 | Abschnitts-Überschriften blau auf allen Seiten |
@@ -188,6 +190,14 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 2.0.3
+
+- Weihnachtssymbole für Benachrichtigungen neu: Mütze jeweils auf dem Kopf des Bären (Größe und Neigung an den Kopf angepasst, Motiv dafür leicht verkleinert, damit die Mütze nicht abgeschnitten wird); beim Puck-Symbol sitzt sie auf dem Bären im Logo.
+
+## Version 2.0.2
+
+- Benachrichtigungen vom 1.12. bis 6.1. mit Weihnachtssymbolen (Mütze): allgemein Puck mit Mütze, Ergebnis, Spiel-Erinnerung und Bug-Meldung jeweils mit Mütze auf dem Bären (`grizzlys-xmas-*.png`, Umschaltung in `sw.js`). Die Symbole werden von der Live-Adresse geladen und erscheinen daher erst nach „Live gehen“.
 
 ## Version 2.0.1
 

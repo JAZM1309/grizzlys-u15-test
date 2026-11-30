@@ -36,6 +36,12 @@ messaging.onBackgroundMessage(payload => {
   } else if (type === "report") {
     icon = RESULT_ICON_URL;
   }
+  // 2.0.2: Weihnachtszeit (1.12.–6.1.) – Symbole mit Weihnachtsmütze
+  { const d = new Date(), m = d.getMonth(), t = d.getDate();
+    if (m === 11 || (m === 0 && t <= 6)) {
+      const X = "https://jazm1309.github.io/grizzlys-u15/grizzlys-xmas-";
+      icon = icon === BUG_ICON_URL ? X + "bug-icon.png" : icon === RESULT_ICON_URL ? X + "result-icon.png" : icon === REMINDER_ICON_URL ? X + "24h-icon-192.png" : X + "icon-192.png";
+    } }
 
   const options = {
     body: data.body || n.body || "Neue Grizzlys-Meldung",
@@ -63,7 +69,7 @@ self.addEventListener("notificationclick", event => {
   );
 });
 
-const CACHE = "grizzlys-u15-test-v325";
+const CACHE = "grizzlys-u15-test-v327";
 // Update-Hinweis („Neue Version verfügbar“) für diese Version zeigen? false = Nutzer bekommen sie still beim nächsten Öffnen.
 // In Live wird der Wert beim „Live gehen“ aus dem Häkchen im Admin-Bereich gesetzt.
 const UPDATE_HINWEIS = true;
@@ -73,7 +79,7 @@ const CORE = [
   "./index.html",
   "./spielplan.js?h=5afc53c9",
   "./js/app.js?h=9fffdf57",
-  "./js/app-daten.js?h=43af62c8",
+  "./js/app-daten.js?h=e40ff37f",
   "./app.css?h=a4eb76bf",
   "./spielbericht.js?h=7d4b1618",
   "./sprueche.js?h=8335d7f4",
