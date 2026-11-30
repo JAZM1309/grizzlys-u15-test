@@ -3555,3 +3555,6 @@ html.dv.dv.dv.dv.dv .month{margin:26px 0 10px!important}
 html.dv.dv.dv.dv.dv .stGT{margin:24px 0 8px!important}
 html.dv.dv.dv.dv.dv #downloadsView .dlTitle{margin-bottom:6px!important}
 html.dv.dv.dv.dv.dv #downloadsView .dlTitle>svg,html.dv.dv.dv.dv.dv #downloadsView .dlTitle>.dlTIcon,html.dv.dv.dv.dv.dv #downloadsView .dlTitle>img{display:none!important}
+/* 2.0.1: gemeinsames SpG-Logo auch in Ansichten, die Logos sonst fest ausrichten (z. B. kompakte Zeilen im Spielplan) */
+html .logos:has(>img+img)>img:first-child,html.dv.dv.dv.dv #gamesList#gamesList .card.gz3 .gcSide .logos:has(>img+img)>img:first-child{transform:translateX(-20%) scale(.96)!important;position:relative!important;z-index:2!important}
+html .logos:has(>img+img)>img:nth-child(2),html.dv.dv.dv.dv #gamesList#gamesList .card.gz3 .gcSide .logos:has(>img+img)>img:nth-child(2){transform:translateX(24%) scale(.86)!important;position:relative!important;z-index:1!important}
