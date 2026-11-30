@@ -3537,3 +3537,4 @@ html.xv #xvSnow i{position:absolute;top:-12px;border-radius:50%;background:#fff;
 html.xv:not(.dark) #xvSnow i{background:#c9dbee;box-shadow:0 0 2px rgba(80,120,170,.35)}
 @keyframes xvFall{0%{transform:translate3d(0,-2vh,0)}50%{transform:translate3d(var(--dx),50vh,0)}100%{transform:translate3d(calc(var(--dx) * -.5),104vh,0)}}
 @media(prefers-reduced-motion:reduce){html.xv #xvSnow{display:none}}
+html.xv .xmAdv{border:0!important;outline:0!important}
