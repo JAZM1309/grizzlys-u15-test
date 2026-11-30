@@ -50,6 +50,7 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 1.76.6.323 | – (nur Test) | 27.11.2026 | Abschnitts-Überschriften blau auf allen Seiten |
 | 1.76.5.322 | – (nur Test) | 27.11.2026 | Kacheln mit stärkerem Rahmen |
 | 1.76.4.321 | – (nur Test) | 27.11.2026 | Intro zur Weihnachtszeit mit Weihnachtslogo |
 | 1.76.3.320 | – (nur Test) | 27.11.2026 | Adventskalender-Karte ohne Rahmen |
@@ -185,6 +186,10 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 1.76.6
+
+- Verein-Design: Abschnitts-Überschriften einheitlich groß (22 px, schmale Großschrift) in Vereinsblau mit blauem Strich – Startseite (Weitere Spiele, Letzte Ergebnisse, Mannschaften), Spielplan (Monate), Bilanz (Heim und Auswärts, Auffälliges, Meilensteine), Downloads (Kartentitel, Symbol davor entfällt), Einstellungen (Für mich, Aussehen, App, Mitmachen). Im Dunkelmodus helleres Blau #4ea8ff.
 
 ## Version 1.76.5
 

@@ -8,6 +8,7 @@ Die Stände von 1.9.1.66 bis 1.9.1.140 hießen ursprünglich alle „1.9.1“ un
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 1.76.6.323 | – (nur Test) | 27.11.2026 | Abschnitts-Überschriften blau auf allen Seiten |
 | 1.76.5.322 | – (nur Test) | 27.11.2026 | Kacheln mit stärkerem Rahmen |
 | 1.76.4.321 | – (nur Test) | 27.11.2026 | Intro zur Weihnachtszeit mit Weihnachtslogo |
 | 1.76.3.320 | – (nur Test) | 27.11.2026 | Adventskalender-Karte ohne Rahmen |
