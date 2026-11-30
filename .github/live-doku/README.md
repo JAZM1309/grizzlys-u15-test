@@ -50,6 +50,8 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 1.76.0.317 | – (nur Test) | 27.11.2026 | Vereinsdesign für alle, Weihnachten im Vereinsdesign |
+| 1.75.2.316 | – (nur Test) | 27.11.2026 | Admin: App-Statistik entfernt |
 | 1.75.1.315 | – (nur Test) | 27.11.2026 | Gemeinsames SpG-Logo auch im aktuellen Design |
 | 1.75.0.314 | – (nur Test) | 27.11.2026 | Spielgemeinschaften: ein gemeinsames Logo |
 | 1.74.6.313 | – (nur Test) | 27.11.2026 | Logo Dinslaken in besserer Qualität |
@@ -178,6 +180,17 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 1.76.0
+
+- **Vereinsdesign für alle** (vorher Vorschau): `html.dv` ist Standard, `grizzlysD27=off` nur noch als Notschalter im Admin-Bereich („Altes Design“, nur auf dem Gerät).
+- **Weihnachten im Vereinsdesign** (Klasse `xv` statt `xm`, 1.12.–6.1.): Schnee und Lichterkette im Kopf, Strichschrift golden, Weihnachtslogo, Gruß und Adventskalender flach im Vereinsstil, Schlitten, Plakette „Letztes Spiel“. `xmOn()` bündelt xm/xv; ein MutationObserver setzt im Verein-Design xm→xv und entfernt hw (auch für die Lesbarkeitsprüfung).
+- Eintrag in „Neu in der App“ (Version 1.76.0.317).
+- Nicht enthalten: neue App-Icons (liegen in img/icons-2027, werden von „Live gehen“ nicht übernommen), Helferdienste (bleiben Test).
+
+## Version 1.75.2
+
+- Admin-Bereich › Technik: App-Statistik entfernt (Eintrag, Fenster, Lade-Code). Die Cloud Function `getAnalyticsDashboard` entfällt und wird beim nächsten Deploy gelöscht (`--force`). Auswertung künftig direkt in der Google-Analytics-App. Das Paket `@google-analytics/data` bleibt vorerst in `functions/package.json` (passend zur package-lock) und kann beim Aufräumen im Sommer entfernt werden.
 
 ## Version 1.75.1
 

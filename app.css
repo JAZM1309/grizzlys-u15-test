@@ -1280,7 +1280,7 @@ html.hw:not(.dark) .downloadCard .dlIcon[style*="var(--navy)"]{background:#ff7a0
 .xmCardQ.gift .xmQBody h4{margin:4px 0 6px;font-size:19px}.xmCardQ.gift .xmQBody p{margin:0 0 10px;font-size:13.5px;color:#d6e2f0;line-height:1.45}
 @media(prefers-reduced-motion:reduce){.xmIn,.xmOpenAnim,.xmSlide,.xmShake,.xmBurst i{animation:none!important;opacity:1}.xmBurst{display:none}}
 /* ===== Weihnachts-Design ===== */
-html:not(.xm) .xmDeco,html:not(.xm) .xmGreet,html:not(.xm) .xmAdv{display:none!important}
+html:not(.xm):not(.xv) .xmDeco,html:not(.xm):not(.xv) .xmGreet,html:not(.xm):not(.xv) .xmAdv{display:none!important}
 .xm body{background:linear-gradient(180deg,#0b1a30 0,#0a1628 520px)!important}
 .xmDeco{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;border-radius:inherit}
 .xmDeco::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(150,205,255,.16),rgba(8,25,55,.28))}
@@ -1389,7 +1389,7 @@ html.xm:not(.dark) footer{color:#3c5674!important;text-shadow:0 0 6px #fff,0 0 1
 .xmSleigh{position:fixed;z-index:45;top:18%;left:0;width:230px;height:96px;pointer-events:none;background:url("weihnachten/schlitten.webp") center/contain no-repeat;opacity:0;filter:drop-shadow(0 0 12px rgba(255,210,140,.55))}
 .xmSleigh.fly{animation:xmFly 9s ease-in-out forwards}
 @keyframes xmFly{0%{opacity:0;transform:translate(-260px,50px) scale(.65)}8%{opacity:1}50%{transform:translate(42vw,-20px) scale(.9)}92%{opacity:1}100%{opacity:0;transform:translate(calc(100vw + 40px),-70px) scale(.7)}}
-html:not(.xm) .xmSleigh{display:none}
+html:not(.xm):not(.xv) .xmSleigh{display:none}
 .xm footer{color:#dbe7f5!important;text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.9)}
 @media(prefers-reduced-motion:reduce){.xmSleigh{display:none}.xm .card.gz3 .g3Top::after{animation:none}}
 .xmBadge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;background:rgba(215,38,61,.22);color:#ffd6db;font-size:12px;font-weight:900;white-space:nowrap}
@@ -3505,3 +3505,17 @@ html .logos:has(>img+img)>img{grid-area:1/1!important;margin:0!important}
 html .logos:has(>img+img)>img:first-child{position:relative;z-index:2;transform:translateX(-20%) scale(.96);filter:drop-shadow(1px 1px 2px rgba(0,0,0,.35))}
 html .logos:has(>img+img)>img:nth-child(2){position:relative;z-index:1;transform:translateX(24%) scale(.86)}
 html .logos:has(>img+img)>img:nth-child(n+3){display:none}
+
+/* 1.76.0: Weihnachten im Verein-Design („xv“) – Schnee und Lichterkette im Kopf, Gruß und Adventskalender flach im Vereinsstil */
+html.xv .hero .xmDeco{border-radius:0}
+html.xv .hero .xmDeco::before{background:none}
+html.xv .hero .heroTop,html.xv .hero .heroChips{position:relative;z-index:3}
+html.xv.dv.dv.dv.dv .hero::after{text-shadow:1px 0 0 rgba(242,193,78,.5),-1px 0 0 rgba(242,193,78,.5),0 1px 0 rgba(242,193,78,.5),0 -1px 0 rgba(242,193,78,.5),1px 1px 0 rgba(242,193,78,.5),-1px -1px 0 rgba(242,193,78,.5),1px -1px 0 rgba(242,193,78,.5),-1px 1px 0 rgba(242,193,78,.5)}
+html.xv .xmGreet{border-radius:8px!important;background:#b8142c!important;box-shadow:none!important}
+html.xv .xmAdv{border-radius:8px!important;background:#2b2b2b!important;border:1px solid rgba(242,193,78,.55)!important;box-shadow:none!important}
+html.xv .xmAdv .door{border-radius:6px!important}
+html.xv .xmAdv b{font-family:var(--vCond);font-weight:800;font-size:18px;letter-spacing:.03em;text-transform:uppercase}
+html.xv .xmAdvModal .matchModalTitle{font-family:var(--vCond)!important}
+html.xv .xmBadge{border-radius:4px}
+html.xv .xmBadge{background:#b8142c!important;color:#fff!important}
+html.xv .xmGreet small{color:#ffe3e7!important;opacity:1!important}

@@ -466,7 +466,7 @@ async function submitBugReport(){
       area,
       description,
       contact,
-      appVersion:"1.75.1.315",
+      appVersion:"1.76.0.317",
       platform:detectPlatform(),
       userAgent:navigator.userAgent||"",
       pushRegistered:getPushRegistrationStatus(),
@@ -602,74 +602,7 @@ async function loadBugReports(){
   }
 }
 
-const analyticsRangeState={range:"month"};
-function analyticsDates(range){
-  const now=new Date(); const iso=d=>d.toISOString().slice(0,10);
-  const today=iso(now); let start=today;
-  if(range==="week"){ const d=new Date(now); const day=(d.getDay()+6)%7; d.setDate(d.getDate()-day); start=iso(d); }
-  else if(range==="month"){ start=today.slice(0,8)+"01"; }
-  else if(range==="30d"){ const d=new Date(now); d.setDate(d.getDate()-29); start=iso(d); }
-  else if(range==="season"){ start="2026-08-01"; }
-  else if(range==="overall"){ start="2026-01-01"; }
-  return {startDate:start,endDate:today};
-}
-function analyticsEsc(v){return esc(String(v??""));}
-function analyticsRows(items,labelKey,valueKey,bar=true){
-  if(!items?.length) return '<div class="small">Keine Daten für diesen Zeitraum.</div>';
-  const max=Math.max(...items.map(x=>Number(x[valueKey]||0)),1);
-  return '<div class="analyticsList">'+items.map(x=>'<div class="analyticsRow"><div style="min-width:0;flex:1"><b>'+analyticsEsc(x[labelKey])+'</b>'+(bar?'<div class="analyticsBar"><i style="width:'+Math.max(2,Math.round(Number(x[valueKey]||0)/max*100))+'%"></i></div>':'')+'</div><strong>'+analyticsEsc(x[valueKey])+'</strong></div>').join('')+'</div>';
-}
-function analyticsRender(data){
-  const s=data.summary||{};
-  document.getElementById("analyticsSummary").innerHTML=[["Aktive Nutzer",s.activeUsers],["Neue Nutzer",s.newUsers],["Sitzungen",s.sessions],["Events",s.eventCount]].map(x=>'<div class="analyticsStat"><b>'+analyticsEsc(x[1])+'</b><span>'+x[0]+'</span></div>').join('');
-  document.getElementById("analyticsRangeLabel").textContent="Zeitraum: "+data.startDate+" bis "+data.endDate;
-  const daily=data.daily||[]; const max=Math.max(...daily.map(x=>Number(x.activeUsers||0)),1); const analyticsDayLabel=d=>{const s=String(d||""); const m=s.match(/^(?:\d{4}[-]?)(\d{2})[-]?(\d{2})$/); return m?m[2]+"."+m[1]+".":s;};
-  document.getElementById("analyticsDaily").innerHTML='<b>📈 Aktive Nutzer pro Tag</b>'+(daily.length?'<div class="analyticsChart">'+daily.map(x=>'<div class="analyticsCol" title="'+analyticsEsc(x.date)+': '+analyticsEsc(x.activeUsers)+'"><i style="height:'+Math.max(2,Math.round(Number(x.activeUsers||0)/max*105))+'px"></i><small>'+analyticsEsc(analyticsDayLabel(x.date))+'</small></div>').join('')+'</div>':'<div class="small" style="margin-top:8px">Keine Tagesdaten.</div>');
-  document.getElementById("analyticsEvents").innerHTML='<b>🎯 Nutzung / Events</b>'+analyticsRows(data.events||[],"name","count");
-  document.getElementById("analyticsDevices").innerHTML='<b>📱 Geräte</b>'+analyticsRows(data.devices||[],"name","activeUsers");
-  document.getElementById("analyticsOs").innerHTML='<b>💻 Betriebssysteme</b>'+analyticsRows(data.os||[],"name","activeUsers");
-  document.getElementById("analyticsPages").innerHTML='<b>📄 Seitenaufrufe</b>'+analyticsRows(data.pages||[],"name","views");
-  document.getElementById("analyticsCities").innerHTML='<b>📍 Städte</b>'+analyticsRows(data.cities||[],"name","activeUsers");
-}
-async function loadPushStats(){
-  const box=document.getElementById("pushStats"); if(!box)return;
-  box.innerHTML='<b>🔔 Ergebnis-Push</b><div class="small" style="margin-top:6px">Wird geladen …</div>';
-  try{
-    const [rs,ts]=await Promise.all([getDocs(collection(db,"results")),getDocs(collection(db,"pushTokens"))]);
-    const rows=rs.docs.map(d=>d.data()).filter(r=>r.updatedAt);
-    const sent=rows.filter(r=>r.pushSentAt).sort((a,b)=>b.pushSentAt.toMillis()-a.pushSentAt.toMillis()).slice(0,8);
-    const pending=rows.filter(r=>!r.pushSentAt).length;
-    const fmt=t=>t.toDate().toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
-    const line=r=>{
-      const hasCount=typeof r.pushSentCount==="number";
-      const info=hasCount?"an "+r.pushSentCount+" von "+(r.pushTargetCount??"?")+" Geräten"+(r.pushFailedCount?" · "+r.pushFailedCount+" fehlgeschlagen":""):"Anzahl nicht erfasst";
-      return '<div style="padding:8px 0;border-top:1px solid var(--border)"><b>'+esc(r.home)+" "+esc(r.homeScore)+":"+esc(r.awayScore)+" "+esc(r.away)+'</b><div class="small">'+fmt(r.pushSentAt)+" · "+info+"</div></div>";
-    };
-    box.innerHTML='<b>🔔 Ergebnis-Push</b>'
-      +'<div class="small" style="margin:6px 0">Registrierte Push-Geräte aktuell: <b>'+ts.size+'</b>'+(pending?" · "+pending+" Ergebnis wartet auf Versand":"")+'</div>'
-      +(sent.length?sent.map(line).join(""):'<div class="small">Noch kein Ergebnis-Push versendet.</div>');
-  }catch(e){
-    console.error(e);
-    box.innerHTML='<b>🔔 Ergebnis-Push</b><div class="small analyticsError" style="margin-top:6px">Push-Daten konnten nicht geladen werden.</div>';
-  }
-}
-async function loadAnalyticsDashboard(){
-  const status=document.getElementById("analyticsStatus"); if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID){status.textContent="Admin-Anmeldung erforderlich.";status.className="small analyticsError";return;}
-  loadPushStats();
-  status.className="small"; status.textContent="Daten werden geladen …";
-  try{
-    const fn=httpsCallable(functions,"getAnalyticsDashboard");
-    const data=(await fn(analyticsDates(analyticsRangeState.range))).data;
-    analyticsRender(data); status.textContent="Aktualisiert: "+new Date().toLocaleString("de-DE");
-  }catch(e){console.error(e);status.className="small analyticsError";status.textContent="Analytics konnten nicht geladen werden. Bitte Data API, GA4 Property-ID und Berechtigung der Firebase-Funktionsidentität prüfen."}
-}
-function setupAnalyticsDashboard(){
-  document.getElementById("openAnalyticsDashboard")?.addEventListener("click",()=>{const m=document.getElementById("analyticsDashboardModal");m.hidden=false;m.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";loadAnalyticsDashboard();});
-  document.getElementById("analyticsDashboardClose")?.addEventListener("click",()=>{const m=document.getElementById("analyticsDashboardModal");m.hidden=true;m.setAttribute("aria-hidden","true");document.body.style.overflow="";});
-  document.getElementById("analyticsRefresh")?.addEventListener("click",loadAnalyticsDashboard);
-  document.querySelectorAll(".analyticsRangeBtn").forEach(b=>b.addEventListener("click",()=>{analyticsRangeState.range=b.dataset.range;loadAnalyticsDashboard();}));
-  document.getElementById("analyticsDashboardModal")?.addEventListener("click",e=>{if(e.target.id==="analyticsDashboardModal"){e.currentTarget.hidden=true;e.currentTarget.setAttribute("aria-hidden","true");document.body.style.overflow="";}});
-}
+/* 1.75.2: App-Statistik im Admin-Bereich entfernt – Auswertung direkt in der Google-Analytics-App */
 /* ===== v87: Admin – Push-Status dieses Geräts + Test-Push (Cloud Function adminPushTest) ===== */
 let adminPushWired=false, adminPushLastTest=0;
 function adminPushRow(state,title,detail){return '<div class="apRow '+state+'"><i>'+(state==="ok"?"✓":state==="warn"?"!":"✗")+'</i><div><b>'+esc(title)+'</b>'+(detail?'<span>'+esc(detail)+'</span>':'')+'</div></div>';}
@@ -1050,7 +983,7 @@ document.getElementById("admBackupBtn")?.addEventListener("click",admBackup);
 
 function setAdminUi(user){
   const login=document.getElementById("adminLogin"), panel=document.getElementById("adminPanel"), status=document.getElementById("adminStatus");
-  if(user && user.uid===ADMIN_UID){ login.hidden=true; panel.hidden=false; status.textContent="Admin angemeldet"; document.getElementById("adminLogout").hidden=false; loadBugReports(); setupAnalyticsDashboard(); adminNewsEditor(); setupAdminPushStatus(); admStart(); loadSprueche(true).then(()=>adminSpruchEditor()); try{adminWishEditor();adminReactions();loadCaptains(true).then(()=>adminCaptainEditor())}catch(e){console.warn(e)} }
+  if(user && user.uid===ADMIN_UID){ login.hidden=true; panel.hidden=false; status.textContent="Admin angemeldet"; document.getElementById("adminLogout").hidden=false; loadBugReports();  adminNewsEditor(); setupAdminPushStatus(); admStart(); loadSprueche(true).then(()=>adminSpruchEditor()); try{adminWishEditor();adminReactions();loadCaptains(true).then(()=>adminCaptainEditor())}catch(e){console.warn(e)} }
   else { login.hidden=false; panel.hidden=true; document.getElementById("adminLogout").hidden=true; status.textContent=user&&!user.isAnonymous?"Angemeldet, aber keine Admin-Berechtigung":"Nicht angemeldet"; }
 }
 

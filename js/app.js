@@ -558,11 +558,12 @@ document.getElementById("themeSeg")?.addEventListener("click",e=>{const b=e.targ
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(window.themeMode()==="auto")applyTheme()})}catch(e){}
 applyTheme();
 function applyHalloween(rerender){
-  const on=window.hwActive();
+  const DV=document.documentElement.classList.contains("dv");
+  const on=!DV&&window.hwActive();
   document.documentElement.classList.toggle("hw",on);
   if(typeof applyTheme==="function")applyTheme();
   const xm=!on&&window.xmActive(), lsrc=on?"halloween-logo.png?v=2":xm?"christmas-logo.png":"logo.png";
-  document.documentElement.classList.toggle("xm",xm);
+  document.documentElement.classList.toggle("xm",xm&&!DV);document.documentElement.classList.toggle("xv",xm&&DV);
   const logo=document.querySelector(".heroTop img"); if(logo){logo.src=lsrc}
   const mlogo=document.querySelector("#miniBar img"); if(mlogo){mlogo.src=lsrc}
   const tc=document.querySelector('meta[name="theme-color"]'); if(tc)tc.setAttribute("content",on?"#0c0a09":xm?"#0b1a30":(window.GRIZZLYS_TEST?"#e8760a":"#071b33"));
@@ -2326,6 +2327,7 @@ renderInstaDownloads(); setInterval(()=>{try{renderInstaDownloads()}catch(e){}},
 /* ===== v66: News-Bereich – Hinweise, Spieländerungen, Neues in der App ===== */
 /* Nur Neuerungen, die für Nutzer sichtbar oder spürbar sind. Neueste Version oben. */
 const APP_NEWS=[
+  {v:"1.76.0.317",d:"Dezember 2026",items:["Neues Design im Stil der Vereinswebsite – klar, in Vereinsblau, hell und dunkel.","Neue Navigation: unten Start, Spielplan, Gegner, Bilanz und „Mehr“ (Downloads, Neuigkeiten, Einstellungen, Info). Alle Seiten auch per Wischen erreichbar.","Neue Seite „Bilanz“ mit der Saisonbilanz jeder Mannschaft.","Kalender abonnieren (Downloads › Spielplan): Der Spielplan aktualisiert sich im Handykalender von selbst – mit Verlegungen und Ergebnissen.","Neues Intro – am Spieltag als Gameday-Intro mit den Spielen des Tages.","Spielgemeinschaften mit gemeinsamem Logo, QR-Code zum Teilen direkt unter Info.","Weihnachtszeit: Adventskalender mit 24 Türchen ab dem 1. Dezember."]},
   {v:"1.53.0.243",d:"November 2026",items:["Hintergrundbilder: Vereinsdesign jetzt auch mit Logo in Dunkelblau und als ruhigere Variante für den Startbildschirm."]},
   {v:"1.52.1.240",d:"November 2026",items:["Fan-Tipp: Tore lassen sich jetzt auch direkt eintippen – bis 40 statt 20."]},
   {v:"1.52.0.239",d:"November 2026",items:["Einstellungen neu sortiert: alles auf einen Blick mit dem aktuellen Wert – antippen öffnet die Einstellung."]},
@@ -2704,7 +2706,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 (function(){
   const sl=document.createElement("div");sl.className="xmSleigh";sl.setAttribute("aria-hidden","true");document.body.appendChild(sl);
   function fly(){
-    const on=document.documentElement.classList.contains("xm")&&!document.hidden&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const on=xmOn()&&!document.hidden&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
     if(on){sl.classList.remove("fly");void sl.offsetWidth;sl.style.top=(12+Math.random()*40)+"%";sl.classList.add("fly")}
     setTimeout(fly,40000+Math.random()*40000);
   }
@@ -2712,10 +2714,12 @@ document.addEventListener("DOMContentLoaded",()=>{
 })();
 
 /* ===== Weihnachts-Design und Adventskalender (1.12.–6.1.) ===== */
+/* 1.76.0: Weihnachten aktiv – altes Design „xm“ oder Verein-Design „xv“ */
+function xmOn(){const c=document.documentElement.classList;return c.contains("xm")||c.contains("xv")}
 function xmSeasonYear(d){d=d||new Date();return d.getMonth()===0?d.getFullYear()-1:d.getFullYear()}
 /* Letztes Spiel einer Mannschaft im laufenden Kalenderjahr bekommt im Weihnachts-Design eine Plakette */
 function xmBadge(g){
-  if(!document.documentElement.classList.contains("xm"))return "";
+  if(!xmOn())return "";
   const y=dt(g).getFullYear(); if(dt(g).getMonth()<10)return "";
   const last=ALL_GAMES.filter(x=>x.team===g.team&&dt(x).getFullYear()===y).sort((a,b)=>dt(b)-dt(a))[0];
   return last===g?`<span class="xmBadge">🎄 Letztes Spiel ${y}</span>`:"";
@@ -2794,7 +2798,7 @@ function xmGreetText(){const n=new Date(),m=n.getMonth(),d=n.getDate(),y=xmSeaso
   if(m===11&&d<31)return {k:"xmas",t:"Frohe Weihnachten!",s:"Danke für eine starke Hinrunde – euer Grizzlys-Team"};
   return {k:"ny",t:"Frohes neues Jahr!",s:"Auf eine starke Rückrunde "+(y+1)+" – euer Grizzlys-Team"}}
 function xmRefresh(){
-  const on=document.documentElement.classList.contains("xm");
+  const on=xmOn();
   const hero=document.querySelector(".hero");
   if(hero&&!hero.querySelector(".xmDeco")){
     const flakes=Array.from({length:60},(_,i)=>`<i style="left:${(i*37+11)%100}%;top:${(i*53+5)%100}%;width:${2+(i%4)}px;height:${2+(i%4)}px;opacity:${(.45+(i%5)*.11).toFixed(2)};animation-duration:${6+(i%7)*1.3}s;animation-delay:-${(i*0.7)%9}s"></i>`).join("");
@@ -3791,12 +3795,13 @@ async function wpOpen(k){
 
 /* ===== 1.54.0: neues Trikot-Design – Vorschau-Schalter (Admin › Technik). Stufe 1: Farben, Kopfbereich mit Streifen, Navigation unten. ===== */
 (function(){const seg=document.getElementById("d27Seg");if(!seg)return;
-  const get=()=>{try{const v=localStorage.getItem("grizzlysD27");return v==="on"||v==="e"||v==="v"?"v":"off"}catch(e){return "off"}};
+  const get=()=>{try{return localStorage.getItem("grizzlysD27")==="off"?"off":"v"}catch(e){return "v"}};
   const paint=v=>seg.querySelectorAll("[data-d27]").forEach(b=>{const on=b.dataset.d27===v;b.classList.toggle("on",on);b.setAttribute("aria-checked",on)});
   paint(get());
   seg.querySelectorAll("[data-d27]").forEach(b=>b.addEventListener("click",()=>{const v=b.dataset.d27;try{localStorage.setItem("grizzlysD27",v)}catch(e){}
     const H=document.documentElement,on=v!=="off";H.classList.toggle("dv",on);
-    if(on)H.classList.remove("xm","hw");else{try{if(window.xmActive&&window.xmActive())H.classList.add("xm");if(window.hwActive&&window.hwActive())H.classList.add("hw")}catch(e){}}
+    {let x=false;try{x=!!(window.xmActive&&window.xmActive())}catch(e){}H.classList.toggle("xv",on&&x);if(on)H.classList.remove("xm","hw");else{H.classList.toggle("xm",x);try{if(window.hwActive&&window.hwActive())H.classList.add("hw")}catch(e){}}}
+    try{window.xmRefresh&&window.xmRefresh()}catch(e){}
     paint(v);try{window.dispatchEvent(new Event("resize"))}catch(e){}
     try{trackAnalyticsEvent("design27_toggle",{on:on?1:0,variant:v})}catch(e){}}));
 })();
