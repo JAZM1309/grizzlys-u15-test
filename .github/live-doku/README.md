@@ -50,6 +50,7 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.0.0.324 | – (nur Test) | 27.11.2026 | Version 2.0 – Vereinsdesign |
 | 1.76.6.323 | – (nur Test) | 27.11.2026 | Abschnitts-Überschriften blau auf allen Seiten |
 | 1.76.5.322 | – (nur Test) | 27.11.2026 | Kacheln mit stärkerem Rahmen |
 | 1.76.4.321 | – (nur Test) | 27.11.2026 | Intro zur Weihnachtszeit mit Weihnachtslogo |
@@ -186,6 +187,10 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 2.0.0
+
+- **Version 2.0:** Mit dem Vereinsdesign für alle springt die Hauptversion auf 2 (vorher 1.76.x). Inhaltlich wie 1.76.6. Der Eintrag in „Neu in der App“ trägt jetzt die Version 2.0.0.324.
 
 ## Version 1.76.6
 
