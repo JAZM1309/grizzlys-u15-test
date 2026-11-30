@@ -2702,6 +2702,11 @@ document.addEventListener("DOMContentLoaded",()=>{
 })();
 
 
+/* 1.76.2: Weihnachten im Verein-Design – leiser Schneefall über allen Seiten (nur mit Klasse „xv“ sichtbar, nicht bei „Bewegung reduzieren“) */
+(function(){if(document.getElementById("xvSnow"))return;const d=document.createElement("div");d.id="xvSnow";d.setAttribute("aria-hidden","true");
+  let h="";for(let i=0;i<46;i++){const sz=2+(i*7%5),x=(i*61+13)%100,dur=9+(i*13%11),del=-((i*17)%20),dx=((i*29)%40)-20,op=(.45+(i%5)*.11).toFixed(2);
+    h+=`<i style="left:${x}%;width:${sz}px;height:${sz}px;opacity:${op};--dx:${dx}px;animation-duration:${dur}s;animation-delay:${del}s"></i>`}
+  d.innerHTML=h;document.body.appendChild(d);})();
 /* Weihnachten: gelegentlich fliegt der Schlitten über die Seite */
 (function(){
   const sl=document.createElement("div");sl.className="xmSleigh";sl.setAttribute("aria-hidden","true");document.body.appendChild(sl);

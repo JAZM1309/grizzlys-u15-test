@@ -50,6 +50,8 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 1.76.2.319 | – (nur Test) | 27.11.2026 | Weihnachten: Schneefall statt Schlitten |
+| 1.76.1.318 | – (nur Test) | 27.11.2026 | Weihnachten: weichere Schneehauben |
 | 1.76.0.317 | – (nur Test) | 27.11.2026 | Vereinsdesign für alle, Weihnachten im Vereinsdesign |
 | 1.75.2.316 | – (nur Test) | 27.11.2026 | Admin: App-Statistik entfernt |
 | 1.75.1.315 | – (nur Test) | 27.11.2026 | Gemeinsames SpG-Logo auch im aktuellen Design |
@@ -180,6 +182,14 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 1.76.2
+
+- Weihnachten im Verein-Design: Schlitten entfällt (fliegender Schlitten und Schlitten im Gruß). Dafür leiser Schneefall über allen Seiten (`#xvSnow`, 46 Flocken, im Hellen hellblau, im Dunklen weiß; aus bei „Bewegung reduzieren“).
+
+## Version 1.76.1
+
+- Weihnachten im Verein-Design: Schneehauben auf Gruß und Adventskalender mit auslaufenden Enden, Tropfen und leichtem Schatten statt gerader Streifen. Schneewehe am Kopf läuft weich in den Seitenhintergrund über (Verlauf bis `--d27bg`, ohne Schatten unter dem Kopf); Kopf unten etwas höher, damit der Saison-Chip frei bleibt.
 
 ## Version 1.76.0
 
