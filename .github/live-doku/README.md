@@ -50,6 +50,7 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 1.76.4.321 | – (nur Test) | 27.11.2026 | Intro zur Weihnachtszeit mit Weihnachtslogo |
 | 1.76.3.320 | – (nur Test) | 27.11.2026 | Adventskalender-Karte ohne Rahmen |
 | 1.76.2.319 | – (nur Test) | 27.11.2026 | Weihnachten: Schneefall statt Schlitten |
 | 1.76.1.318 | – (nur Test) | 27.11.2026 | Weihnachten: weichere Schneehauben |
@@ -183,6 +184,10 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 1.76.4
+
+- Intro im Verein-Design zur Weihnachtszeit (`xv`): Logo mit Weihnachtsmütze (`christmas-logo-gross.png`, etwas größer), Strichschrift golden wie im Kopf.
 
 ## Version 1.76.3
 
