@@ -466,7 +466,7 @@ async function submitBugReport(){
       area,
       description,
       contact,
-      appVersion:"2.0.4.328",
+      appVersion:"2.0.5.329",
       platform:detectPlatform(),
       userAgent:navigator.userAgent||"",
       pushRegistered:getPushRegistrationStatus(),
@@ -792,9 +792,11 @@ async function loadAdventStats(){
   let note="";
   if(window.GRIZZLYS_TEST){ let own={}; try{own=window.xmStatAnswers?window.xmStatAnswers():{}}catch(e){}
     if(Object.keys(own).length){devices.push(own);note='<div class="small" style="margin-bottom:8px">Testversion: Die Antworten dieses Geräts sind zur Vorschau mitgezählt, sie werden nicht gespeichert.</div>';} }
+  /* 2.0.4: nur Türchen bis heute zählen (Antworten auf spätere Türchen stammen aus Tests) */
+  const maxDay=window.GRIZZLYS_TEST?24:(typeof xmToday==="function"&&xmToday()>=1?xmToday():24);
   const all={ok:0,no:0}, R={ok:0,no:0}, T={ok:0,no:0}, doors={}; let people=0;
   for(const a of devices){ let any=false;
-    for(const k in a){ const d=Number(k), v=a[k]; if(!(d>=1&&d<=23)||!v||typeof v.ok!=="boolean") continue; any=true;
+    for(const k in a){ const d=Number(k), v=a[k]; if(!(d>=1&&d<=Math.min(23,maxDay))||!v||typeof v.ok!=="boolean") continue; any=true;
       const kind=v.k==="T"?"T":"R", t=kind==="T"?T:R, key=d+kind;
       doors[key]=doors[key]||{d,kind,ok:0,no:0};
       if(v.ok){all.ok++;t.ok++;doors[key].ok++}else{all.no++;t.no++;doors[key].no++} }
