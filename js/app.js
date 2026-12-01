@@ -2788,16 +2788,21 @@ function xmDoor(d){
 }
 /* Türchen wie bei einem echten Kalender durcheinander; 24 groß, einige breit */
 const XM_ORDER=[13,4,20,9,1,17,24,7,15,22,3,11,18,6,2,14,23,10,19,5,16,8,21,12], XM_WIDE=[6,9,13,17,20];
-function xmStoreKey(){return "grizzlysAdvent"+xmSeasonYear()}
-function xmAnswers(){try{return JSON.parse(localStorage.getItem(xmStoreKey())||"{}")||{}}catch(e){return {}}}
+/* 2.0.4: Test-App speichert getrennt (gleiche Domain wie Live!), gezählt werden nur Türchen bis heute */
+function xmStoreKey(){return "grizzlysAdvent"+(window.GRIZZLYS_TEST?"Test":"")+xmSeasonYear()}
+function xmCountable(k){if(k==="24")return false;if(window.GRIZZLYS_TEST)return true;const d=Number(k);return d>=1&&d<=xmToday()}
+function xmAnswers(){let o={};try{o=JSON.parse(localStorage.getItem(xmStoreKey())||"{}")||{}}catch(e){}
+  /* Live: Antworten auf Türchen nach heute stammen aus der Test-App (gleiche Domain) – nicht anzeigen */
+  if(!window.GRIZZLYS_TEST){const td=xmToday();if(td>=1&&td<=24)for(const k in o){if(Number(k)>td)delete o[k]}}
+  return o}
 function xmSaveAnswer(d,v){const a=xmAnswers();a[d]=v;try{localStorage.setItem(xmStoreKey(),JSON.stringify(a))}catch(e){}}
 function xmToday(){const n=new Date();if(n.getMonth()!==11)return n.getMonth()===0?25:0;return n.getDate()}
 function xmCanOpen(d){return !!window.GRIZZLYS_TEST||xmToday()>=d}
-function xmStatAnswers(){const a=xmAnswers(),o={};for(const k in a){if(k==="24")continue;const v=a[k];if(!v||typeof v.ok!=="boolean")continue;let kind=v.k;if(kind!=="R"&&kind!=="T"){try{kind=xmDoor(Number(k)).kind==="Regel-Quiz"?"R":"T"}catch(e){kind="R"}}o[k]={k:kind,ok:v.ok}}return o}
+function xmStatAnswers(){const a=xmAnswers(),o={};for(const k in a){if(!xmCountable(k))continue;const v=a[k];if(!v||typeof v.ok!=="boolean")continue;let kind=v.k;if(kind!=="R"&&kind!=="T"){try{kind=xmDoor(Number(k)).kind==="Regel-Quiz"?"R":"T"}catch(e){kind="R"}}o[k]={k:kind,ok:v.ok}}return o}
 window.xmStatAnswers=xmStatAnswers;
 function xmStatHtml(){const a=xmStatAnswers(),R={ok:0,n:0},T={ok:0,n:0};for(const k in a){const t=a[k].k==="T"?T:R;t.n++;if(a[k].ok)t.ok++}const n=R.n+T.n;if(!n)return "";const ok=R.ok+T.ok;
   return `<div class="xmStat"><b>Deine Auswertung</b><span>✓ ${ok} richtig · ✗ ${n-ok} falsch</span>${R.n?`<span>📘 Regelfragen: ${R.ok} von ${R.n} richtig</span>`:""}${T.n?`<span>🏒 Mannschaftsfragen: ${T.ok} von ${T.n} richtig</span>`:""}</div>`}
-function xmScore(){const a=xmAnswers();let r=0,t=0;for(const k in a){if(k==="24")continue;t++;if(a[k]&&a[k].ok)r++}return {r,t}}
+function xmScore(){const a=xmAnswers();let r=0,t=0;for(const k in a){if(!xmCountable(k))continue;t++;if(a[k]&&a[k].ok)r++}return {r,t}}
 function xmGreetText(){const n=new Date(),m=n.getMonth(),d=n.getDate(),y=xmSeasonYear(n);
   if(m===11&&d<24)return {k:"advent",t:"Schöne Adventszeit!",s:"Jeden Tag ein neues Türchen im Adventskalender – euer Grizzlys-Team"};
   if(m===11&&d<31)return {k:"xmas",t:"Frohe Weihnachten!",s:"Danke für eine starke Hinrunde – euer Grizzlys-Team"};

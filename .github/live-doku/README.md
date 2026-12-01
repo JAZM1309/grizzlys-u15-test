@@ -50,6 +50,7 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.0.4.328 | – (nur Test) | 27.11.2026 | Adventskalender: richtige Zählung |
 | 2.0.3.327 | – (nur Test) | 27.11.2026 | Weihnachtssymbole: Mützen passend gesetzt |
 | 2.0.2.326 | – (nur Test) | 27.11.2026 | Weihnachtliche Benachrichtigungs-Symbole |
 | 2.0.1.325 | – (nur Test) | 27.11.2026 | SpG-Logo im Spielplan versetzt |
@@ -190,6 +191,10 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 2.0.4
+
+- Adventskalender: „x von y richtig“ zählte Antworten aus der Test-App mit (Test und Live liegen auf derselben Domain und teilten sich den Speicher). Die Test-App speichert jetzt unter eigenem Schlüssel (`grizzlysAdventTest…`); die Live-App zeigt und zählt nur Türchen bis heute.
 
 ## Version 2.0.3
 

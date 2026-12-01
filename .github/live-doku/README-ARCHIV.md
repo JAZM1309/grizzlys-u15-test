@@ -8,6 +8,7 @@ Die Stände von 1.9.1.66 bis 1.9.1.140 hießen ursprünglich alle „1.9.1“ un
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.0.4.328 | – (nur Test) | 27.11.2026 | Adventskalender: richtige Zählung |
 | 2.0.3.327 | – (nur Test) | 27.11.2026 | Weihnachtssymbole: Mützen passend gesetzt |
 | 2.0.2.326 | – (nur Test) | 27.11.2026 | Weihnachtliche Benachrichtigungs-Symbole |
 | 2.0.1.325 | – (nur Test) | 27.11.2026 | SpG-Logo im Spielplan versetzt |
