@@ -293,7 +293,7 @@ function renderCalendar(){
     const dayGames=arr.filter(g=>g.date===key);
     const today=new Date(); const todayKey=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
     const fer=ferienFor(key);
-    html+='<div class="dayCell '+(todayKey===key?'today':'')+(fer?' ferien':'')+'"'+(fer?' title="'+esc(fer.name)+' NRW"':'')+'><div class="dayNum">'+d+'</div><div class="dayGames">'+dayGames.map(g=>'<button type="button" class="dayGame '+g.team+(g.cancelled?' isCx':'')+'" data-game-index="'+games.indexOf(g)+'" title="'+esc(g.time+' · '+opponent(g)+(g.cancelled?' · '+cxw(g):''))+'"><span class="gameTime">U15 '+g.team+' · '+(g.cancelled?cxw(g):esc(g.time))+'</span><span class="gameOpp">'+esc(opponent(g))+'</span><span class="gameVenue">'+(isHome(g)?'🏠':'✈️')+' '+esc(g.stadium)+'</span></button>').join("")+'</div></div>';
+    html+='<div class="dayCell '+(todayKey===key?'today':'')+(fer?' ferien':'')+'"'+(fer?' title="'+esc(fer.name)+' NRW"':'')+'><div class="dayNum">'+d+'</div><div class="dayGames">'+dayGames.map(g=>'<button type="button" class="dayGame '+g.team+(g.cancelled?' isCx':'')+'" data-game-index="'+games.indexOf(g)+'" title="'+esc(g.time+' · '+opponent(g)+(g.cancelled?' · '+cxw(g):''))+'"><span class="gameTime">'+esc(teamName(g.team))+' · '+(g.cancelled?cxw(g):esc(g.time))+'</span><span class="gameOpp">'+esc(opponent(g))+'</span><span class="gameVenue">'+(isHome(g)?'🏠':'✈️')+' '+esc(g.stadium)+'</span></button>').join("")+'</div></div>';
   }
   const cells=7+start+last.getDate();
   for(let i=cells;i%7!==0;i++) html+='<div class="dayCell" style="visibility:hidden"></div>';

@@ -3558,3 +3558,5 @@ html.dv.dv.dv.dv.dv #downloadsView .dlTitle>svg,html.dv.dv.dv.dv.dv #downloadsVi
 /* 2.0.1: gemeinsames SpG-Logo auch in Ansichten, die Logos sonst fest ausrichten (z. B. kompakte Zeilen im Spielplan) */
 html .logos:has(>img+img)>img:first-child,html.dv.dv.dv.dv #gamesList#gamesList .card.gz3 .gcSide .logos:has(>img+img)>img:first-child{transform:translateX(-20%) scale(.96)!important;position:relative!important;z-index:2!important}
 html .logos:has(>img+img)>img:nth-child(2),html.dv.dv.dv.dv #gamesList#gamesList .card.gz3 .gcSide .logos:has(>img+img)>img:nth-child(2){transform:translateX(24%) scale(.86)!important;position:relative!important;z-index:1!important}
+/* 2.0.6: Kalenderübersicht – U13-Spiele in Gold wie überall (vorher grau) */
+.dayGame.U13{background:color-mix(in srgb,#b8930a 18%,white);color:#7a5f00;border-left:3px solid #b8930a}
