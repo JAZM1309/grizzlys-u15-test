@@ -8,6 +8,7 @@ Die Stände von 1.9.1.66 bis 1.9.1.140 hießen ursprünglich alle „1.9.1“ un
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.1.0.331 | – (nur Test) | 27.11.2026 | Abfahrtsrechner für Auswärtsspiele |
 | 2.0.6.330 | – (nur Test) | 27.11.2026 | Kalenderübersicht: U13 richtig beschriftet |
 | 2.0.5.329 | – (nur Test) | 27.11.2026 | Adventskalender-Auswertung: nur bis heute |
 | 2.0.4.328 | – (nur Test) | 27.11.2026 | Adventskalender: richtige Zählung |

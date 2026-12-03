@@ -50,6 +50,7 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.1.0.331 | – (nur Test) | 27.11.2026 | Abfahrtsrechner für Auswärtsspiele |
 | 2.0.6.330 | – (nur Test) | 27.11.2026 | Kalenderübersicht: U13 richtig beschriftet |
 | 2.0.5.329 | – (nur Test) | 27.11.2026 | Adventskalender-Auswertung: nur bis heute |
 | 2.0.4.328 | – (nur Test) | 27.11.2026 | Adventskalender: richtige Zählung |
@@ -193,6 +194,10 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 2.1.0
+
+- **Abfahrtsrechner** (Spieldetails bei Auswärtsspielen, Kachel „Abfahrt berechnen“): Startadresse, bis zu 3 Zwischenstopps mit Haltezeit, Treffzeit vor dem Bully (Standard 60 Min., wird auf dem Gerät gemerkt), Puffer (Standard 10 Min.). Adresssuche über Photon (komoot), Fahrzeit über OSRM der FOSSGIS (Ersatz: OSRM-Demo). Ergebnis: Abfahrtszeit (auf 5 Min. abgerundet), Zeitplan mit Stopps, Link „Route in Google Maps öffnen“. Adressen werden nirgends gespeichert; der Service Worker speichert diese Abfragen nicht, `fetch` mit `cache:no-store`. Datenschutz-Abschnitt ergänzt. Eintrag in „Neu in der App“.
 
 ## Version 2.0.6
 

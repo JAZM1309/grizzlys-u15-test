@@ -1167,7 +1167,7 @@ function gameCardHtml(g,past,res,detail=false,label=""){
   const btn=(c,icon,label)=>`<button class="g3Btn ${c}" type="button">${ic(icon)}${label}</button>`;
   const hasRep=!!(res&&!detail&&window.repFor&&window.repFor(g));
   const acts=`<div class="g3Acts">`+(past||g.cancelled?"":btn("cal","calplus","Termin")+btn("rem","bell","Erinnerung"))+(hasRep?btn("rep","file","Bericht"):"")+btn("share","share",res?"Ergebnis teilen":"Teilen")+`</div>`;
-  return `<div class="g3Top">${date}<div class="g3Main">${head}${match}</div></div><div class="g3Det"><div class="g3In"><div class="g3Pad">${thirds}${lv&&lv.goals&&lv.goals.length?liveGoalsHtml(g,lv):res&&!g.cancelled?g3ScorersTile(g,res):""}${ftTile(g)}${hpTile(g)}${tiles?`<div class="g3Pair">${tiles}</div>`:""}${venue}${acts}</div></div></div>`;
+  return `<div class="g3Top">${date}<div class="g3Main">${head}${match}</div></div><div class="g3Det"><div class="g3In"><div class="g3Pad">${thirds}${lv&&lv.goals&&lv.goals.length?liveGoalsHtml(g,lv):res&&!g.cancelled?g3ScorersTile(g,res):""}${ftTile(g)}${hpTile(g)}${abTile(g)}${tiles?`<div class="g3Pair">${tiles}</div>`:""}${venue}${acts}</div></div></div>`;
 }
 function g3SetOpen(card,on){
   card.classList.toggle("open",on);
@@ -2327,6 +2327,7 @@ renderInstaDownloads(); setInterval(()=>{try{renderInstaDownloads()}catch(e){}},
 /* ===== v66: News-Bereich – Hinweise, Spieländerungen, Neues in der App ===== */
 /* Nur Neuerungen, die für Nutzer sichtbar oder spürbar sind. Neueste Version oben. */
 const APP_NEWS=[
+  {v:"2.1.0.331",d:"Dezember 2026",items:["Neu: Abfahrt berechnen – bei Auswärtsspielen in den Spieldetails. Startadresse eingeben, auf Wunsch Zwischenstopps (Tanken, Oma und Opa abholen), und die App sagt dir, wann du losfahren musst. Treffzeit vor dem Bully ist einstellbar (normal 60 Minuten). Deine Adressen werden nicht gespeichert."]},
   {v:"2.0.0.324",d:"Dezember 2026",items:["Neues Design im Stil der Vereinswebsite – klar, in Vereinsblau, hell und dunkel.","Neue Navigation: unten Start, Spielplan, Gegner, Bilanz und „Mehr“ (Downloads, Neuigkeiten, Einstellungen, Info). Alle Seiten auch per Wischen erreichbar.","Neue Seite „Bilanz“ mit der Saisonbilanz jeder Mannschaft.","Kalender abonnieren (Downloads › Spielplan): Der Spielplan aktualisiert sich im Handykalender von selbst – mit Verlegungen und Ergebnissen.","Neues Intro – am Spieltag als Gameday-Intro mit den Spielen des Tages.","Spielgemeinschaften mit gemeinsamem Logo, QR-Code zum Teilen direkt unter Info.","Weihnachtszeit: Adventskalender mit 24 Türchen ab dem 1. Dezember."]},
   {v:"1.53.0.243",d:"November 2026",items:["Hintergrundbilder: Vereinsdesign jetzt auch mit Logo in Dunkelblau und als ruhigere Variante für den Startbildschirm."]},
   {v:"1.52.1.240",d:"November 2026",items:["Fan-Tipp: Tore lassen sich jetzt auch direkt eintippen – bis 40 statt 20."]},
@@ -3980,3 +3981,85 @@ function hpPrint(g,gid,E){
   w.document.open();w.document.write(html);w.document.close();
   try{trackAnalyticsEvent("helper_print",{team:teamName(g.team)})}catch(e){}
 }
+
+/* ===== 2.1.0: Abfahrtsrechner für Auswärtsspiele =====
+   Startadresse und Zwischenstopps werden NICHT gespeichert (nur im Speicher, solange das Fenster offen ist).
+   Adressen gehen zur Suche an Photon (komoot, OpenStreetMap), die Fahrzeit kommt vom OSRM-Router der FOSSGIS (OpenStreetMap).
+   Gemerkt wird nur die Treffzeit vor dem Bully (keine persönliche Angabe). Kein Live-Verkehr → Puffer. */
+const AB_GEO="https://photon.komoot.io/api/",AB_ROUTE=["https://routing.openstreetmap.de/routed-car/route/v1/driving/","https://router.project-osrm.org/route/v1/driving/"];
+let abGame=null,abStops=[];
+function abEligible(g){if(!g||isHome(g)||g.cancelled)return false;const t=dt(g)-Date.now();return t>-36e5&&!!rinkAddresses[g.stadium]}
+function abTreff(){try{const r=localStorage.getItem("grizzlysAbTreff");if(r===null||r==="")return 60;const v=Number(r);return v>=0&&v<=240?v:60}catch(e){return 60}}
+function abTile(g){if(!abEligible(g))return "";const i=(window.ALL_GAMES||games).indexOf(g);
+  return `<button type="button" class="g3Tile abTile" data-ab="${i}"><span class="abTxt"><b>Abfahrt berechnen</b><small>Treffen ${abTreff()} Min. vor dem Bully · mit eigener Startadresse</small></span><span class="hpGo">Rechnen ›</span></button>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ab]");if(!b)return;e.preventDefault();e.stopPropagation();const g=(window.ALL_GAMES||games)[Number(b.dataset.ab)];if(g)abOpen(g)},true);
+const abHm=d=>String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+const abMin=s=>{const m=Math.round(s/60);return m<60?m+" Min.":Math.floor(m/60)+" Std. "+(m%60?String(m%60).padStart(2,"0")+" Min.":"")};
+function abOpen(g){abGame=g;abStops=[];
+  let m=document.getElementById("abModal");
+  if(!m){m=document.createElement("div");m.id="abModal";m.className="matchModal abModal";m.hidden=true;m.setAttribute("aria-hidden","true");
+    m.innerHTML=`<div class="matchModalBox" role="dialog" aria-modal="true" aria-labelledby="abTitle"><div class="matchModalHead"><div id="abTitle" class="matchModalTitle">Abfahrt berechnen</div><button class="matchModalClose" type="button" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div><div class="matchModalContent abBody"></div></div>`;
+    document.body.appendChild(m);m.querySelector(".matchModalClose").onclick=abClose;m.addEventListener("click",ev=>{if(ev.target===m)abClose()})}
+  const d=dt(g),addr=rinkAddresses[g.stadium];
+  m.querySelector(".abBody").innerHTML=`<div class="abGame"><b>${esc(teamName(g.team))} bei ${esc(opponent(g))}</b><span>${esc(d.toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"}))} · Bully ${esc(g.time)} Uhr</span><span>📍 ${esc(addr)}</span></div>
+  <label class="abRow"><span>Treffen vor dem Bully</span><span class="abNum"><button type="button" data-abt="-15" aria-label="15 Minuten weniger">−</button><input id="abTreff" type="number" inputmode="numeric" min="0" max="240" step="5" value="${abTreff()}"><em>Min.</em><button type="button" data-abt="15" aria-label="15 Minuten mehr">+</button></span></label>
+  <label class="abField"><span>Deine Startadresse</span><input id="abStart" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Straße Nr., Ort"></label>
+  <div id="abStops"></div><button type="button" id="abAdd" class="abAdd">＋ Zwischenstopp (Tanken, Oma und Opa abholen …)</button>
+  <label class="abRow"><span>Puffer für Verkehr und Parken</span><span class="abNum"><button type="button" data-abp="-5" aria-label="5 Minuten weniger">−</button><input id="abPuffer" type="number" inputmode="numeric" min="0" max="120" step="5" value="10"><em>Min.</em><button type="button" data-abp="5" aria-label="5 Minuten mehr">+</button></span></label>
+  <button type="button" id="abGo" class="action abGo">Abfahrtszeit berechnen</button>
+  <div id="abOut" class="abOut" aria-live="polite"></div>
+  <p class="abNote">🔒 Deine Adressen werden nicht gespeichert – nur zur Berechnung an OpenStreetMap-Dienste (Photon, FOSSGIS) geschickt. Die Fahrzeit ist eine Schätzung ohne aktuellen Verkehr.</p>`;
+  const body=m.querySelector(".abBody");
+  const nudge=(id,delta,min,max)=>{const i=body.querySelector(id);i.value=Math.max(min,Math.min(max,(Number(i.value)||0)+delta));i.dispatchEvent(new Event("change"))};
+  body.querySelectorAll("[data-abt]").forEach(b=>b.onclick=()=>nudge("#abTreff",Number(b.dataset.abt),0,240));
+  body.querySelectorAll("[data-abp]").forEach(b=>b.onclick=()=>nudge("#abPuffer",Number(b.dataset.abp),0,120));
+  body.querySelector("#abTreff").addEventListener("change",e=>{try{localStorage.setItem("grizzlysAbTreff",String(Math.max(0,Math.min(240,Number(e.target.value)||0))))}catch(_){}});
+  body.querySelector("#abAdd").onclick=()=>{if(abStops.length>=3)return;abStops.push({a:"",min:10});abDrawStops()};
+  body.querySelector("#abGo").onclick=abCalc;
+  body.querySelector("#abStart").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();abCalc()}});
+  abDrawStops();
+  m.hidden=false;m.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
+  setTimeout(()=>{const i=body.querySelector("#abStart");if(i&&!("ontouchstart" in window))i.focus()},150);
+  try{trackAnalyticsEvent("abfahrt_open",{team:g.team})}catch(e){}
+}
+function abDrawStops(){const box=document.getElementById("abStops");if(!box)return;
+  box.innerHTML=abStops.map((s,i)=>`<div class="abStop"><label class="abField"><span>Zwischenstopp ${i+1}</span><input data-abs="${i}" type="text" autocomplete="off" spellcheck="false" placeholder="Adresse" value="${esc(s.a)}"></label><label class="abMini"><input data-abm="${i}" type="number" inputmode="numeric" min="0" max="120" step="5" value="${s.min}"><em>Min. Halt</em></label><button type="button" class="abDel" data-abd="${i}" aria-label="Zwischenstopp entfernen">✕</button></div>`).join("");
+  box.querySelectorAll("[data-abs]").forEach(i=>i.oninput=()=>{abStops[+i.dataset.abs].a=i.value});
+  box.querySelectorAll("[data-abm]").forEach(i=>i.oninput=()=>{abStops[+i.dataset.abm].min=Math.max(0,Math.min(120,Number(i.value)||0))});
+  box.querySelectorAll("[data-abd]").forEach(b=>b.onclick=()=>{abStops.splice(+b.dataset.abd,1);abDrawStops()});
+  const add=document.getElementById("abAdd");if(add)add.hidden=abStops.length>=3;
+}
+async function abGeo(q){const u=AB_GEO+"?limit=1&lang=de&lat=51.5&lon=7.5&q="+encodeURIComponent(q);
+  const r=await fetch(u,{cache:"no-store",referrerPolicy:"no-referrer"});if(!r.ok)throw new Error("geo");const j=await r.json();const f=j.features&&j.features[0];if(!f)return null;
+  const p=f.properties||{};return {lon:f.geometry.coordinates[0],lat:f.geometry.coordinates[1],label:[p.name&&p.name!==p.street?p.name:"",[p.street,p.housenumber].filter(Boolean).join(" "),[p.postcode,p.city||p.town||p.village].filter(Boolean).join(" ")].filter(Boolean).join(", ")}}
+async function abRoute(pts){const path=pts.map(p=>p.lon.toFixed(5)+","+p.lat.toFixed(5)).join(";");let last;
+  for(const base of AB_ROUTE){try{const r=await fetch(base+path+"?overview=false&steps=false",{cache:"no-store",referrerPolicy:"no-referrer"});if(!r.ok)throw new Error("route "+r.status);const j=await r.json();if(j.code!=="Ok"||!j.routes||!j.routes[0])throw new Error("route");return j.routes[0].legs.map(l=>({s:l.duration,m:l.distance}))}catch(e){last=e}}
+  throw last||new Error("route")}
+async function abCalc(){const out=document.getElementById("abOut"),btn=document.getElementById("abGo"),g=abGame;if(!g||!out)return;
+  const start=(document.getElementById("abStart").value||"").trim();
+  if(start.length<4){out.innerHTML='<div class="abErr">Bitte deine Startadresse eingeben, z. B. „Hauptstraße 1, Kamen“.</div>';return}
+  const stops=abStops.filter(s=>s.a.trim().length>=3);
+  btn.disabled=true;out.innerHTML='<div class="abWait">Route wird berechnet …</div>';
+  try{
+    const qs=[start,...stops.map(s=>s.a.trim()),rinkAddresses[g.stadium]];const pts=[];
+    for(let i=0;i<qs.length;i++){const p=await abGeo(qs[i]);if(!p){out.innerHTML=`<div class="abErr">${i===0?"Die Startadresse":i===qs.length-1?"Die Halle":"Zwischenstopp "+i} wurde nicht gefunden. Bitte mit Ort angeben.</div>`;btn.disabled=false;return}pts.push(p)}
+    const legs=await abRoute(pts);
+    const treffMin=Math.max(0,Math.min(240,Number(document.getElementById("abTreff").value)||0)),puf=Math.max(0,Math.min(120,Number(document.getElementById("abPuffer").value)||0));
+    const treff=new Date(dt(g).getTime()-treffMin*60000);
+    const drive=legs.reduce((a,l)=>a+l.s,0),dwell=stops.reduce((a,s)=>a+s.min*60,0),km=legs.reduce((a,l)=>a+l.m,0)/1000;
+    // auf volle 5 Minuten früher runden
+    let dep=new Date(treff.getTime()-(drive+dwell+puf*60)*1000);dep=new Date(Math.floor(dep.getTime()/300000)*300000);
+    const rows=[];let t=new Date(dep);rows.push([abHm(t),"Abfahrt",pts[0].label||"Start"]);
+    stops.forEach((s,i)=>{t=new Date(t.getTime()+legs[i].s*1000);rows.push([abHm(t),"Zwischenstopp "+(i+1)+(s.min?" · "+s.min+" Min.":""),pts[i+1].label||s.a]);t=new Date(t.getTime()+s.min*60000)});
+    t=new Date(t.getTime()+legs[legs.length-1].s*1000);rows.push([abHm(t),"Ankunft (ohne Puffer)",g.stadium]);
+    rows.push([abHm(treff),"Treffen an der Halle",treffMin+" Min. vor dem Bully"]);rows.push([g.time,"Bully",""]);
+    const gm="https://www.google.com/maps/dir/?api=1&travelmode=driving&origin="+encodeURIComponent(start)+"&destination="+encodeURIComponent(rinkAddresses[g.stadium])+(stops.length?"&waypoints="+encodeURIComponent(stops.map(s=>s.a.trim()).join("|")):"");
+    out.innerHTML=`<div class="abRes"><div class="abBig"><span>Losfahren um</span><b>${abHm(dep)} Uhr</b><small>${dep.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</small></div>
+      <div class="abSum">${abMin(drive)} Fahrt · ${km.toFixed(0)} km${dwell?" · "+abMin(dwell)+" Halt":""}${puf?" · "+puf+" Min. Puffer":""}</div>
+      <ol class="abList">${rows.map(r=>`<li><time>${esc(r[0])}</time><span><b>${esc(r[1])}</b>${r[2]?`<small>${esc(r[2])}</small>`:""}</span></li>`).join("")}</ol>
+      <a class="action abMaps" href="${esc(gm)}" target="_blank" rel="noopener noreferrer">Route in Google Maps öffnen</a></div>`;
+    try{trackAnalyticsEvent("abfahrt_calc",{stops:stops.length})}catch(e){}
+  }catch(e){console.warn(e);out.innerHTML='<div class="abErr">Die Berechnung ist gerade nicht möglich (keine Verbindung zum Kartendienst). Bitte später noch einmal versuchen.</div>'}
+  btn.disabled=false}
+function abClose(){const m=document.getElementById("abModal");if(m){m.hidden=true;m.setAttribute("aria-hidden","true");const b=m.querySelector(".abBody");if(b)b.innerHTML=""}abStops=[];abGame=null;
+  if(!document.querySelector(".matchModal:not([hidden])"))document.body.style.overflow=""}
