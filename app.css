@@ -3590,3 +3590,25 @@ html .logos:has(>img+img)>img:nth-child(2),html.dv.dv.dv.dv #gamesList#gamesList
 .abNote{margin:0;font-size:11.5px;line-height:1.45;color:var(--muted)}
 html.dark .abErr{color:#ff9b93}
 html.dv .abGo{background:var(--vAcc)!important;color:#fff!important;border-color:var(--vAcc)!important}
+/* 2.1.1: Abfahrtsrechner kompakter, Datenschutz-Hinweis oben */
+.abBody{gap:10px!important}
+.abPriv{display:grid;gap:1px;padding:9px 12px;border-radius:8px;background:rgba(31,157,85,.12);border:1px solid rgba(31,157,85,.35)}
+.abPriv b{font-size:14px;color:#15753f}.abPriv span{font-size:12.5px;line-height:1.35;color:var(--text)}
+html.dark .abPriv b{color:#5fd391}
+.abGame{padding:8px 12px!important;font-size:14px;font-weight:700}
+.abAddr{font-size:12.5px;color:var(--muted);margin-top:-4px}
+.abField select{padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:14px;min-width:0;width:100%}
+html.dark .abField select option{background:#222;color:#fff}
+.abField input{padding:10px 12px!important}
+.abStop{grid-template-columns:1fr auto 28px!important;align-items:center!important;margin-bottom:6px!important}
+.abStop>input{padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:16px;min-width:0}
+.abMini{display:flex!important;align-items:center;gap:4px}.abMini input{width:48px!important}
+.abAdd{border:0!important;padding:2px 0!important;margin-top:-2px}
+#abStops:empty{display:none}
+.abPair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.abPair label{display:grid;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.abPair .abNum{gap:3px}.abPair .abNum input{width:100%;min-width:0;flex:1}.abPair .abNum button{width:32px;height:36px;flex:none}
+.abEmpty{font-size:14px;color:var(--muted);padding:10px 0}
+.abBig{padding:10px!important}.abBig b{font-size:34px!important}
+.abList li{padding:6px 0!important}
+html.dv.dv.dv.dv #abModal .action.abGo{background:var(--vAcc)!important;color:#fff!important;border-color:var(--vAcc)!important}

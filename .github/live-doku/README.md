@@ -50,6 +50,7 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.1.1.332 | – (nur Test) | 27.11.2026 | Abfahrtsrechner: Mehr-Menü, kompakter, Datenschutz oben |
 | 2.1.0.331 | – (nur Test) | 27.11.2026 | Abfahrtsrechner für Auswärtsspiele |
 | 2.0.6.330 | – (nur Test) | 27.11.2026 | Kalenderübersicht: U13 richtig beschriftet |
 | 2.0.5.329 | – (nur Test) | 27.11.2026 | Adventskalender-Auswertung: nur bis heute |
@@ -194,6 +195,10 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 2.1.1
+
+- Abfahrtsrechner: eigener Punkt „Abfahrt berechnen“ im Menü „Mehr“ (mit Spielauswahl der kommenden Auswärtsspiele der eigenen Mannschaften, das nächste ist vorgewählt). Grüner Hinweis oben: „Deine Adresse bleibt privat – wird nicht gespeichert“. Kompakter: Treffzeit und Puffer nebeneinander, Zwischenstopps einzeilig, kleineres Ergebnis.
 
 ## Version 2.1.0
 
