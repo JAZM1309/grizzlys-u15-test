@@ -46,8 +46,13 @@ window.firebaseResults = results;
 function resultKey(g){ return g.date + "_" + g.time.replace(/:/g,"") + "_" + g.team; }
 /* 2.1.2: Automatisch vom EHV übernommene Ergebnisse (source "ehv") folgen dem aktuellen EHV-Endstand –
    der EHV meldet Spiele manchmal schon als beendet, bevor das letzte Tor eingetragen ist. Von Hand eingetragene bleiben. */
+function storedResult(g){ return results[resultKey(g)] || null; }
 function resultFor(g){
-  const r=results[resultKey(g)]||null; if(!r||r.source!=="ehv")return r;
+  const r=results[resultKey(g)]||null;
+  /* 2.1.4: Noch kein Ergebnis gespeichert, der EHV hat das Spiel aber schon beendet → EHV-Endstand anzeigen
+     (statt eines vielleicht unvollständigen Live-Stands „vorläufig“). Nur zur Anzeige – im Admin zählt storedResult. */
+  if(!r){try{const x=typeof ehvGameOf==="function"&&ehvGameOf(g); if(x)return {homeScore:x.hs,awayScore:x.as,so:x.so===true,source:"ehv",virtual:true}}catch(e){} return null}
+  if(r.source!=="ehv")return r;
   try{const x=typeof ehvGameOf==="function"&&ehvGameOf(g); if(x&&(Number(r.homeScore)!==x.hs||Number(r.awayScore)!==x.as))return {...r,homeScore:x.hs,awayScore:x.as,so:x.so===true}}catch(e){}
   return r;
 }
@@ -175,7 +180,7 @@ function adminScheduleEditor(){
 function adminEditor(){
   const box=document.getElementById("adminResults"); if(!box) return;
   const _now=Date.now(); box.innerHTML=ALL_GAMES.slice().sort((a,b)=>Math.abs(dt(a)-_now)-Math.abs(dt(b)-_now)).map(g=>{
-    const r=resultFor(g)||{};
+    const r=storedResult(g)||{};
     const id=resultKey(g);
     return `<div class="adminGame" data-result-id="${id}">
       <div class="adminGameHead"><div><b>${teamName(g.team)}</b> · ${esc(fmtDate(g))} · ${esc(g.time)} Uhr</div><div class="small">${esc(g.home)} – ${esc(g.away)}</div></div>
@@ -189,8 +194,8 @@ function adminEditor(){
     if(Number(hs)===Number(as)){alert("Ein Unentschieden gibt es nicht. Bei Penaltyschießen bitte den Endstand mit Siegtreffer eintragen (z. B. 4:3) – „n.P.“ lässt sich im Spiel-Fenster anhaken.");return;}
     btn.disabled=true;
     try{
-      await setDoc(doc(db,"results",row.dataset.resultId),{gameId:row.dataset.resultId,team:g.team,date:g.date,time:g.time,home:g.home,away:g.away,homeScore:Number(hs),awayScore:Number(as),updatedAt:serverTimestamp()});
-      results[row.dataset.resultId]={gameId:row.dataset.resultId,team:g.team,date:g.date,time:g.time,home:g.home,away:g.away,homeScore:Number(hs),awayScore:Number(as)};
+      const _o=results[row.dataset.resultId]; await setDoc(doc(db,"results",row.dataset.resultId),{gameId:row.dataset.resultId,team:g.team,date:g.date,time:g.time,home:g.home,away:g.away,homeScore:Number(hs),awayScore:Number(as),...(_o&&_o.pushSentAt?{pushSentAt:_o.pushSentAt,pushCorrected:true}:{}),updatedAt:serverTimestamp()});
+      results[row.dataset.resultId]={gameId:row.dataset.resultId,team:g.team,date:g.date,time:g.time,home:g.home,away:g.away,homeScore:Number(hs),awayScore:Number(as),...(_o&&_o.pushSentAt?{pushSentAt:_o.pushSentAt}:{})};
       window.applyResults?.(); adminEditor();
       alert("Ergebnis gespeichert.");
     }catch(e){alert("Speichern nicht möglich. Bitte prüfen, ob du als Admin angemeldet bist.");console.error(e)} finally{btn.disabled=false;}
@@ -480,7 +485,7 @@ async function submitBugReport(){
       area,
       description,
       contact,
-      appVersion:"2.1.3.334",
+      appVersion:"2.1.4.335",
       platform:detectPlatform(),
       userAgent:navigator.userAgent||"",
       pushRegistered:getPushRegistrationStatus(),
@@ -1163,7 +1168,7 @@ async function admRepLoad(g,force=false){
   const k=resultKey(g), names=admRepNames(), st=admRepState[k];
   if(!force&&st&&(st.busy||(st.ok&&st.names===names)||st.err))return;
   admRepState[k]={busy:true,names};
-  const r=resultFor(g)||{};
+  const r=storedResult(g)||{};
   try{
     const res=(await httpsCallable(functions,"gameReport")({team:g.team,date:g.date,home:g.home,away:g.away,ehvGameId:r.ehvGameId||"",names})).data||{};
     if(res.ok&&res.report){window.repDetails[k]=res.report;admRepState[k]={ok:true,names}}
@@ -1411,11 +1416,11 @@ function admAll(){
 const admOpen=()=>{const s=new Set(adm.dismissed);return admAll().filter(d=>!s.has(d.key))};
 const admRejected=()=>{const s=new Set(adm.dismissed);return admAll().filter(d=>s.has(d.key))};
 const admDiffFor=g=>admOpen().find(d=>d.id===scheduleGameId(g))||null;
-function admHasRes(g){const r=resultFor(g);return !!r&&r.homeScore!==undefined&&r.homeScore!==""&&r.awayScore!==undefined&&r.awayScore!==""}
+function admHasRes(g){const r=storedResult(g);return !!r&&r.homeScore!==undefined&&r.homeScore!==""&&r.awayScore!==undefined&&r.awayScore!==""}
 const admPast=g=>Date.now()>+dt(g)+2.5*36e5;
 function admDays(g){const a=new Date(dt(g)),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.round((a-b)/864e5)}
 function admStatus(g){
-  if(admHasRes(g)){const r=resultFor(g);return ["ok",r.homeScore+":"+r.awayScore+" ✓"]}
+  if(admHasRes(g)){const r=storedResult(g);return ["ok",r.homeScore+":"+r.awayScore+" ✓"]}
   if(g.cancelled)return ["chg",g.postponed?"Termin offen":"abgesagt"]; /* 1.44.3: kein „Ergebnis fehlt“ für abgesagte/verlegte Spiele */
   if(admPast(g))return ["miss","Ergebnis fehlt"];
   if(Date.now()>=+dt(g))return ["live","läuft"];
@@ -1556,7 +1561,7 @@ function admCloseSheet(){adm.sheet=null;const w=document.getElementById("admShee
 function admRenderSheet(){
   const w=document.getElementById("admSheet"); if(!w)return;
   const g=adm.sheet&&admGame(adm.sheet); if(!g){admCloseSheet();return}
-  const box=w.querySelector(".admSheet"), r=resultFor(g)||{}, has=admHasRes(g), id=scheduleGameId(g), mod=admOvChanged(g), d=admDiffFor(g), base=g._base||g;
+  const box=w.querySelector(".admSheet"), r=storedResult(g)||{}, has=admHasRes(g), id=scheduleGameId(g), mod=admOvChanged(g), d=admDiffFor(g), base=g._base||g;
   const ts=x=>x&&x.toMillis?new Date(x.toMillis()).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
   let hint="";
   if(has){
@@ -1595,7 +1600,7 @@ function admRenderSheet(){
     if(so&&Math.abs(Number(hs)-Number(as))!==1){alert("Nach Penaltyschießen liegt der Sieger genau ein Tor vorn (z. B. 4:3). Bitte prüfen.");return}
     e.currentTarget.disabled=true;
     try{const k=resultKey(g),data={gameId:k,team:g.team,date:g.date,time:g.time,home:g.home,away:g.away,homeScore:Number(hs),awayScore:Number(as),so};
-      await setDoc(doc(db,"results",k),{...data,updatedAt:serverTimestamp()});results[k]=data;window.applyResults?.();alert("Ergebnis gespeichert.")}
+      /* 2.1.4: Korrektur ohne zweiten Ergebnis-Push – die Sperre pushSentAt bleibt erhalten */ const _o=results[k]; await setDoc(doc(db,"results",k),{...data,...(_o&&_o.pushSentAt?{pushSentAt:_o.pushSentAt,pushCorrected:true}:{}),updatedAt:serverTimestamp()});results[k]={...data,...(_o&&_o.pushSentAt?{pushSentAt:_o.pushSentAt}:{})};window.applyResults?.();alert("Ergebnis gespeichert.")}
     catch(err){console.error(err);alert("Speichern nicht möglich: "+(err.message||err))}
     admRenderAll();
   };
