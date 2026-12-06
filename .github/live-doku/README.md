@@ -50,6 +50,7 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.1.2.333 | – (nur Test) | 06.12.2026 | Ergebnisse vom EHV werden nachkorrigiert |
 | 2.1.1.332 | – (nur Test) | 27.11.2026 | Abfahrtsrechner: Mehr-Menü, kompakter, Datenschutz oben |
 | 2.1.0.331 | – (nur Test) | 27.11.2026 | Abfahrtsrechner für Auswärtsspiele |
 | 2.0.6.330 | – (nur Test) | 27.11.2026 | Kalenderübersicht: U13 richtig beschriftet |
@@ -195,6 +196,10 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 2.1.2
+
+Ergebnisse, die automatisch vom EHV übernommen wurden (source ehv), werden 3 Tage lang nachgeprüft und korrigiert, falls der EHV das Spiel zu früh als beendet gemeldet hatte (z. B. 4:10 statt 4:11). Die App zeigt bei solchen Ergebnissen sofort den aktuellen EHV-Endstand samt Torschützen und Dritteln. Von Hand eingetragene Ergebnisse werden nie überschrieben. Function autoResults geändert – Deploy nötig.
 
 ## Version 2.1.1
 

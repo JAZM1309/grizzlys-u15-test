@@ -39,6 +39,7 @@ const AUTO_RESULT_PUSH = true;
 // Push nur, wenn das Spiel höchstens so viele Tage zurückliegt. Ältere Ergebnisse
 // (z. B. beim ersten Lauf nachgetragen) werden ohne Push eingetragen.
 const RESULT_PUSH_MAX_AGE_DAYS = 2;
+const RESULT_FIX_DAYS = 3; // 2.1.2: so lange werden EHV-Ergebnisse nachgeprüft
 
 // ---------- Spielplan der App (wie in push.js) ----------
 async function loadGames() {
@@ -136,7 +137,11 @@ async function runAutoResults() {
 
   const today = berlinToday();
   const pushFrom = daysBefore(today, RESULT_PUSH_MAX_AGE_DAYS);
-  const pending = games.filter(g => g.date <= today && !hasScore(results[resultKey(g)]));
+  // 2.1.2: Vom EHV übernommene Ergebnisse (source "ehv") werden noch einige Tage nachgeprüft –
+  // der EHV meldet ein Spiel manchmal schon als beendet, bevor das letzte Tor im Spielbericht steht.
+  // Von Hand eingetragene Ergebnisse (ohne source) werden nie überschrieben.
+  const fixFrom = daysBefore(today, RESULT_FIX_DAYS);
+  const pending = games.filter(g => { const r = results[resultKey(g)]; return g.date <= today && (!hasScore(r) || (r.source === "ehv" && g.date >= fixFrom)); });
   if (!pending.length) return { pending: 0, written: 0 };
 
   const ehv = await loadEhvRows(new Set(pending.map(g => g.team)));
@@ -164,11 +169,19 @@ async function runAutoResults() {
 
     const done = await db.runTransaction(async tx => {
       const cur = await tx.get(ref);
-      if (cur.exists && hasScore(cur.data())) return false; // inzwischen von Hand eingetragen
+      const c = cur.exists ? cur.data() : null;
+      if (c && hasScore(c)) {
+        if (c.source !== "ehv") return false; // von Hand eingetragen – bleibt
+        if (Number(c.homeScore) === hs && Number(c.awayScore) === as) return false; // unverändert
+        // Korrektur ohne neuen Push: pushSentAt usw. bleiben erhalten
+        tx.update(ref, { homeScore: hs, awayScore: as, updatedAt: ts, correctedAt: ts, prevScore: c.homeScore + ":" + c.awayScore });
+        return "fix";
+      }
       tx.set(ref, doc);
       return true;
     });
-    if (done) { written++; logger.info("Ergebnis vom EHV übernommen", { id, hs, as, push: withPush }); }
+    if (done === "fix") { written++; logger.info("Ergebnis vom EHV nachkorrigiert", { id, hs, as }); }
+    else if (done) { written++; logger.info("Ergebnis vom EHV übernommen", { id, hs, as, push: withPush }); }
   }
   return { pending: pending.length, written };
 }

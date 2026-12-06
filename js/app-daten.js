@@ -44,7 +44,13 @@ window.firebaseReady = false;
 window.firebaseResults = results;
 
 function resultKey(g){ return g.date + "_" + g.time.replace(/:/g,"") + "_" + g.team; }
-function resultFor(g){ return results[resultKey(g)] || null; }
+/* 2.1.2: Automatisch vom EHV übernommene Ergebnisse (source "ehv") folgen dem aktuellen EHV-Endstand –
+   der EHV meldet Spiele manchmal schon als beendet, bevor das letzte Tor eingetragen ist. Von Hand eingetragene bleiben. */
+function resultFor(g){
+  const r=results[resultKey(g)]||null; if(!r||r.source!=="ehv")return r;
+  try{const x=typeof ehvGameOf==="function"&&ehvGameOf(g); if(x&&(Number(r.homeScore)!==x.hs||Number(r.awayScore)!==x.as))return {...r,homeScore:x.hs,awayScore:x.as,so:x.so===true}}catch(e){}
+  return r;
+}
 function resultBadge(g){
   const r=resultFor(g);
   if(!r || r.homeScore===undefined || r.awayScore===undefined || r.homeScore==="" || r.awayScore==="") return "";
@@ -466,7 +472,7 @@ async function submitBugReport(){
       area,
       description,
       contact,
-      appVersion:"2.1.1.332",
+      appVersion:"2.1.2.333",
       platform:detectPlatform(),
       userAgent:navigator.userAgent||"",
       pushRegistered:getPushRegistrationStatus(),

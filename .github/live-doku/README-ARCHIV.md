@@ -8,6 +8,7 @@ Die Stände von 1.9.1.66 bis 1.9.1.140 hießen ursprünglich alle „1.9.1“ un
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.1.2.333 | – (nur Test) | 06.12.2026 | Ergebnisse vom EHV werden nachkorrigiert |
 | 2.1.1.332 | – (nur Test) | 27.11.2026 | Abfahrtsrechner: Mehr-Menü, kompakter, Datenschutz oben |
 | 2.1.0.331 | – (nur Test) | 27.11.2026 | Abfahrtsrechner für Auswärtsspiele |
 | 2.0.6.330 | – (nur Test) | 27.11.2026 | Kalenderübersicht: U13 richtig beschriftet |
