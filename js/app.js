@@ -1167,7 +1167,7 @@ function gameCardHtml(g,past,res,detail=false,label=""){
   const btn=(c,icon,label)=>`<button class="g3Btn ${c}" type="button">${ic(icon)}${label}</button>`;
   const hasRep=!!(res&&!detail&&window.repFor&&window.repFor(g));
   const acts=`<div class="g3Acts">`+(past||g.cancelled?"":btn("cal","calplus","Termin")+btn("rem","bell","Erinnerung"))+(hasRep?btn("rep","file","Bericht"):"")+btn("share","share",res?"Ergebnis teilen":"Teilen")+`</div>`;
-  return `<div class="g3Top">${date}<div class="g3Main">${head}${match}</div></div><div class="g3Det"><div class="g3In"><div class="g3Pad">${thirds}${lv&&lv.goals&&lv.goals.length?liveGoalsHtml(g,lv):res&&!g.cancelled?g3ScorersTile(g,res):""}${ftTile(g)}${hpTile(g)}${abTile(g)}${tiles?`<div class="g3Pair">${tiles}</div>`:""}${venue}${acts}</div></div></div>`;
+  return `<div class="g3Top">${date}<div class="g3Main">${head}${match}</div></div><div class="g3Det"><div class="g3In"><div class="g3Pad">${thirds}${lv&&lv.goals&&lv.goals.length&&(!res||(Number(lv.hs)===res.hs&&Number(lv.as)===res.as))?liveGoalsHtml(g,lv):res&&!g.cancelled?g3ScorersTile(g,res):""}${ftTile(g)}${hpTile(g)}${abTile(g)}${tiles?`<div class="g3Pair">${tiles}</div>`:""}${venue}${acts}</div></div></div>`;
 }
 function g3SetOpen(card,on){
   card.classList.toggle("open",on);

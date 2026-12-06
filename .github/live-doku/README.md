@@ -50,6 +50,7 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.1.3.334 | – (nur Test) | 06.12.2026 | Ergebnisse laden nach, Live-Endstand wird nachgeprüft |
 | 2.1.2.333 | – (nur Test) | 06.12.2026 | Ergebnisse vom EHV werden nachkorrigiert |
 | 2.1.1.332 | – (nur Test) | 27.11.2026 | Abfahrtsrechner: Mehr-Menü, kompakter, Datenschutz oben |
 | 2.1.0.331 | – (nur Test) | 27.11.2026 | Abfahrtsrechner für Auswärtsspiele |
@@ -196,6 +197,10 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 2.1.3
+
+Die App lädt Ergebnisse beim Zurückkehren in die App neu und jede Minute, solange ein Spiel „Spielende“ ohne Ergebnis hat (vorher nur beim Start). Der Live-Ticker liest den EHV-Bericht nach „Spielende“ noch 90 Minuten alle 3 Minuten still nach und korrigiert Endstand und Torfolge (z. B. 4:10 → 4:11). Weicht der Live-Endstand vom eingetragenen Ergebnis ab, zeigen die Spieldetails Ergebnis, EHV-Drittel und EHV-Torschützen statt der alten Torfolge. Function liveTicker geändert – Deploy nötig.
 
 ## Version 2.1.2
 

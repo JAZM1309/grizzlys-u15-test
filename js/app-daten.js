@@ -65,7 +65,9 @@ function resultBadge(g){
 window.resultFor=resultFor;
 window.resultBadge=resultBadge;
 
+let resLoadedAt=0;
 async function loadResults(){
+  resLoadedAt=Date.now();
   try{
     const snap=await getDocs(collection(db,"results"));
     results={}; snap.forEach(d=>results[d.id]=d.data());
@@ -92,6 +94,12 @@ function startLive(){
 /* Tageswechsel und Zurückkehren in die App: Abo erneuern */
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)startLive()});
 setInterval(startLive,10*60*1000);
+/* 2.1.3: Ergebnisse wurden nur beim Start geladen – nach einer Korrektur zeigte die App weiter den alten Stand.
+   Jetzt: beim Zurückkehren in die App neu laden, und solange ein Spiel „Spielende“ ohne Ergebnis hat, jede Minute. */
+function resultsReload(){ if(Date.now()-resLoadedAt<60000)return; loadResults(); }
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)resultsReload()});
+setInterval(()=>{ if(document.hidden)return; const m=window.liveGames||{};
+  if(Object.keys(m).some(k=>m[k]&&m[k].status==="final"&&!(results[k]&&results[k].homeScore!==undefined&&results[k].homeScore!=="")))resultsReload(); },60000);
 
 /* 1.28.0: Fan-Tipp – Zusammenfassung lesen (fanTipStats), eigenen Tipp speichern (fanTips) */
 window.ftStats={};
@@ -472,7 +480,7 @@ async function submitBugReport(){
       area,
       description,
       contact,
-      appVersion:"2.1.2.333",
+      appVersion:"2.1.3.334",
       platform:detectPlatform(),
       userAgent:navigator.userAgent||"",
       pushRegistered:getPushRegistrationStatus(),

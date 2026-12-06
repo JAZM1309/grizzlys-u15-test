@@ -40,7 +40,9 @@ const API_KEY = "f4b71c8702bd3a6eadc89becf6da5a4e"; // öffentlicher Schlüssel 
 const LIVE_PUSH_NUR_ADMIN = false;
 
 const VOR_BEGINN_MIN = 15;        // so viele Minuten vor Spielbeginn schon nachsehen
-const NACH_BEGINN_MIN = 210;      // so lange nach Spielbeginn höchstens
+const NACH_BEGINN_MIN = 210;
+const NACHPRUEF_MIN = 90;        // 2.1.3: so lange nach „Spielende“ den Bericht noch nachlesen
+const NACHPRUEF_TAKT_MIN = 3;    // … und zwar alle so viele Minuten      // so lange nach Spielbeginn höchstens
 const PLAN_NEU_LADEN_MIN = 60;    // Tagesplan höchstens stündlich neu aus der App laden
 const ERGEBNIS_VERSUCH_MIN = 5;   // nach Spielende alle 5 Minuten autoResults anstoßen, bis das Ergebnis da ist
 
@@ -235,6 +237,19 @@ async function tick(db, g, now) {
   if (prev && prev.status === "final") {
     // Spiel ist vorbei – nur noch das Ergebnis anstoßen, bis es eingetragen ist.
     await maybeAutoResult(db, g, ref, prev, now);
+    // 2.1.3: Der EHV meldet „Spielende“ manchmal, bevor das letzte Tor im Bericht steht.
+    // Deshalb den Bericht nach Spielende noch eine Weile alle paar Minuten still nachlesen (ohne Push).
+    const ms = (v) => (v && v.toMillis ? v.toMillis() : 0);
+    const fin = ms(prev.finalAt) || ms(prev.updatedAt), chk = ms(prev.recheckAt);
+    if (prev.ehvGameId && now.getTime() - fin < NACHPRUEF_MIN * 60000 && now.getTime() - chk >= NACHPRUEF_TAKT_MIN * 60000) {
+      await ref.update({ recheckAt: ts() });
+      const s = parse(await fetchReport(prev.ehvGameId));
+      const goalsN = (x) => (Array.isArray(x && x.goals) ? x.goals.length : 0);
+      if (s.status === "final" && (s.hs !== prev.hs || s.as !== prev.as || goalsN(s) !== goalsN(prev))) {
+        await ref.update({ ...s, updatedAt: ts() });
+        logger.info("Live-Endstand nachkorrigiert", { id: g.id, vorher: prev.hs + ":" + prev.as, jetzt: s.hs + ":" + s.as });
+      }
+    }
     return { id: g.id, status: "final" };
   }
 
@@ -258,6 +273,7 @@ async function tick(db, g, now) {
   if (baseline) periodsPushed = s.periodsDone;
 
   const doc = { ...base, ...s, periodsPushed, updatedAt: ts() };
+  if (s.status === "final") doc.finalAt = ts(); // 2.1.3: Beginn der Nachprüfung
   if (prev && prev.bullyPushed) doc.bullyPushed = true;
   if (baseline) doc.startedMidGame = true;
 
