@@ -50,6 +50,7 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.1.5.336 | – (nur Test) | 08.12.2026 | Schnee auf den Karten klarer (Eiszapfen) |
 | 2.1.4.335 | – (nur Test) | 06.12.2026 | EHV-Endstand statt vorläufigem Live-Stand, Admin-Korrektur ohne zweiten Push |
 | 2.1.3.334 | – (nur Test) | 06.12.2026 | Ergebnisse laden nach, Live-Endstand wird nachgeprüft |
 | 2.1.2.333 | – (nur Test) | 06.12.2026 | Ergebnisse vom EHV werden nachkorrigiert |
@@ -198,6 +199,10 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 2.1.5
+
+Weihnachtsdesign: Die Schneekante auf Adventskalender, Gruß und Quiz ist jetzt reinweiß und scharf begrenzt, mit spitzen Eiszapfen, feiner blauer Schattenkante und leichtem Schatten – statt des weichen Verlaufs, der wie eine Wolke wirkte.
 
 ## Version 2.1.4
 

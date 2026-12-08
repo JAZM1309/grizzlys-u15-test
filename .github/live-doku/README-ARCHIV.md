@@ -8,6 +8,7 @@ Die Stände von 1.9.1.66 bis 1.9.1.140 hießen ursprünglich alle „1.9.1“ un
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.1.5.336 | – (nur Test) | 08.12.2026 | Schnee auf den Karten klarer (Eiszapfen) |
 | 2.1.4.335 | – (nur Test) | 06.12.2026 | EHV-Endstand statt vorläufigem Live-Stand, Admin-Korrektur ohne zweiten Push |
 | 2.1.3.334 | – (nur Test) | 06.12.2026 | Ergebnisse laden nach, Live-Endstand wird nachgeprüft |
 | 2.1.2.333 | – (nur Test) | 06.12.2026 | Ergebnisse vom EHV werden nachkorrigiert |
