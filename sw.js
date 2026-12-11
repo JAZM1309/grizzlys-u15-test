@@ -69,7 +69,7 @@ self.addEventListener("notificationclick", event => {
   );
 });
 
-const CACHE = "grizzlys-u15-test-v336";
+const CACHE = "grizzlys-u15-test-v337";
 // Update-Hinweis („Neue Version verfügbar“) für diese Version zeigen? false = Nutzer bekommen sie still beim nächsten Öffnen.
 // In Live wird der Wert beim „Live gehen“ aus dem Häkchen im Admin-Bereich gesetzt.
 const UPDATE_HINWEIS = true;
@@ -78,8 +78,8 @@ const CORE = [
   "./",
   "./index.html",
   "./spielplan.js?h=5afc53c9",
-  "./js/app.js?h=d4a32dad",
-  "./js/app-daten.js?h=2672b261",
+  "./js/app.js?h=1286b5b7",
+  "./js/app-daten.js?h=c035b445",
   "./app.css?h=7bae6514",
   "./spielbericht.js?h=7d4b1618",
   "./sprueche.js?h=8335d7f4",
@@ -148,6 +148,10 @@ self.addEventListener("fetch", event => {
         }
         return response;
       })
-      .catch(() => caches.match(event.request, req.mode === "navigate" ? { ignoreSearch: true } : undefined))
+      // 2.1.6: Ohne Netz und ohne genau diese Dateiversion im Speicher die zuletzt gespeicherte Version nehmen
+      // (sonst fehlte z. B. spielplan.js und die App startete nicht richtig)
+      .catch(() => caches.match(event.request, req.mode === "navigate" ? { ignoreSearch: true } : undefined)
+        .then(r => r || (url.origin === self.location.origin ? caches.match(event.request, { ignoreSearch: true }) : undefined))
+        .then(r => r || Response.error()))
   );
 });

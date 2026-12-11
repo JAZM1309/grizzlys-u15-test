@@ -50,6 +50,7 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.1.6.337 | – (nur Test) | 11.12.2026 | Start ohne Spielplan-Datei stürzt nicht mehr ab |
 | 2.1.5.336 | – (nur Test) | 08.12.2026 | Schnee auf den Karten klarer (Eiszapfen) |
 | 2.1.4.335 | – (nur Test) | 06.12.2026 | EHV-Endstand statt vorläufigem Live-Stand, Admin-Korrektur ohne zweiten Push |
 | 2.1.3.334 | – (nur Test) | 06.12.2026 | Ergebnisse laden nach, Live-Endstand wird nachgeprüft |
@@ -199,6 +200,10 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 2.1.6
+
+Fehlte spielplan.js beim Start (schlechtes Netz direkt nach einem Update), brach app.js ab (Fehler „reading date“ in Zeile 43 und danach „newsSeenMem before initialization“). Jetzt: Der Service Worker nimmt ohne Netz notfalls die zuletzt gespeicherte Dateiversion, die App stürzt ohne Spielplan nicht ab und lädt einmal neu.
 
 ## Version 2.1.5
 

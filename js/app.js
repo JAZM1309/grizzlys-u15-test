@@ -3,6 +3,9 @@
 /* Fallback, falls das Firebase-Modul nicht lädt (Vorschau, offline): Spielplan bleibt nutzbar, nur ohne Ergebnisse */
 window.resultFor=window.resultFor||function(){return null};window.resultBadge=window.resultBadge||function(){return ""};
 const ALL_GAMES=window.SPIELPLAN||[]; /* 1.39.0: Spielplan steht in spielplan.js */
+/* 2.1.6: Fehlt spielplan.js (z. B. schlechtes Netz beim Update), nicht abstürzen, sondern einmal neu laden */
+if(!ALL_GAMES.length){try{const k="grizzlysSpRetry";if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");setTimeout(()=>location.reload(),1500)}}catch(e){}}
+else{try{sessionStorage.removeItem("grizzlysSpRetry")}catch(e){}}
 /* 1.70.0: Helferdienste – Daten früh anlegen, weil die Spielkarten schon beim Start danach fragen */
 var HP_DEFAULT=[
   {id:"bericht",s:"g",t:"Spielbericht",n:1},{id:"zeit",s:"g",t:"Zeitnehmer",n:1},{id:"sbh",s:"g",t:"Strafbank Heim",n:1},{id:"sbg",s:"g",t:"Strafbank Gast",n:1},
@@ -238,7 +241,7 @@ function sideHtml(name,right=false,team=""){
   return `<div class="teamSide ${right?"right":""}">${right?"":(ours?teamLogoHtml(name):logoHtml(name))}<div class="teamSideName">${esc(shortTeam(name))}</div>${right?(ours?teamLogoHtml(name):logoHtml(name)):""}</div>`;
 }
 let scheduleMode="chrono";
-let calendarCursor=new Date(dt(games.slice().sort((a,b)=>dt(a)-dt(b))[0]));
+let calendarCursor=games.length?new Date(dt(games.slice().sort((a,b)=>dt(a)-dt(b))[0])):new Date(); /* 2.1.6: ohne Spiele nicht abstürzen */
 calendarCursor.setDate(1);
 function monthKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}
@@ -462,6 +465,7 @@ function icsForEvent(g){const d=dt(g),end=new Date(d.getTime()+2*3600000),p=n=>S
 function isLiveNow(x){const n=Date.now(),s=+dt(x);return !x.cancelled&&s<=n&&s+2.5*3600000>n&&!resInfo(x)}
 function renderNext(){
   const g=games.filter(x=>dt(x)>=new Date()).sort((a,b)=>dt(a)-dt(b))[0]||games[games.length-1];
+  if(!g)return; /* 2.1.6: kein Spielplan geladen */
   const cls="team"+g.team;
   const t=document.getElementById("nextTeam"); t.className="nextTeam "+cls; t.textContent=teamName(g.team); document.querySelector(".next").dataset.team=g.team; document.querySelector(".nextLabel").innerHTML="Nächstes Spiel"+`<span class="homeaway">${isHome(g)?ic("home")+"Heim":ic("away")+"Auswärts"}</span>`+hwBadge(g);
   document.getElementById("nextDate").innerHTML=`<span>${fmtDate(g)}</span><b class="nextTime">${g.time} Uhr</b>`;
