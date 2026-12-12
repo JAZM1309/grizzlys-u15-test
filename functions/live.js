@@ -119,9 +119,12 @@ function parse(r) {
   }
   goals.sort((a, b) => a.t - b.t);
 
-  const finished = status === 4 || /END OF GAME|FINAL/i.test(phase) || /END-GAME/i.test(String(g.liveTimeString || ""));
-  const started = finished || status === 1 || liveTime > 0 || goals.length > 0;
   const regLen = len * nPer;
+  // 2.1.8: Der EHV-Spielbericht bleibt nach Spielende manchmal auf „INTERMISSION 3“ stehen, obwohl das Spiel vorbei ist.
+  // Reguläre Spielzeit abgelaufen, Pause und kein Gleichstand (also keine Verlängerung/kein Penaltyschießen) → beendet.
+  const regDone = liveTime >= regLen && /INTERMISSION|END OF PERIOD/i.test(phase) && num(g.homeTeamScore) !== num(g.awayTeamScore);
+  const finished = status === 4 || /END OF GAME|FINAL/i.test(phase) || /END-GAME/i.test(String(g.liveTimeString || "")) || regDone;
+  const started = finished || status === 1 || liveTime > 0 || goals.length > 0;
   // Abgeschlossene Drittel: aus der Spielzeit (die Uhr bleibt am Drittelende genau auf 20:00, 40:00 …)
   let done = Math.min(nPer, Math.floor(liveTime / len));
   if (finished) done = nPer;

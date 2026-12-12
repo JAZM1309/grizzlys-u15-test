@@ -50,6 +50,7 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.1.8.339 | – (nur Test) | 12.12.2026 | Spielende auch bei „Pause nach dem 3. Drittel“ |
 | 2.1.7.338 | – (nur Test) | 12.12.2026 | Tor-Push nicht mehr doppelt bei korrigierter Torzeit |
 | 2.1.6.337 | – (nur Test) | 11.12.2026 | Start ohne Spielplan-Datei stürzt nicht mehr ab |
 | 2.1.5.336 | – (nur Test) | 08.12.2026 | Schnee auf den Karten klarer (Eiszapfen) |
@@ -201,6 +202,10 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 2.1.8
+
+Live-Ticker: Bleibt der EHV-Spielbericht nach Spielende auf „INTERMISSION 3“ stehen, gilt das Spiel jetzt als beendet, wenn die reguläre Spielzeit abgelaufen ist und kein Gleichstand besteht (sonst folgen Verlängerung oder Penaltyschießen). Danach werden Ergebnis und Ergebnis-Push wie gewohnt ausgelöst. Function liveTicker geändert – Deploy nötig.
 
 ## Version 2.1.7
 
