@@ -8,6 +8,7 @@ Die Stände von 1.9.1.66 bis 1.9.1.140 hießen ursprünglich alle „1.9.1“ un
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.1.7.338 | – (nur Test) | 12.12.2026 | Tor-Push nicht mehr doppelt bei korrigierter Torzeit |
 | 2.1.6.337 | – (nur Test) | 11.12.2026 | Start ohne Spielplan-Datei stürzt nicht mehr ab |
 | 2.1.5.336 | – (nur Test) | 08.12.2026 | Schnee auf den Karten klarer (Eiszapfen) |
 | 2.1.4.335 | – (nur Test) | 06.12.2026 | EHV-Endstand statt vorläufigem Live-Stand, Admin-Korrektur ohne zweiten Push |

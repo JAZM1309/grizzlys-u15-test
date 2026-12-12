@@ -50,6 +50,7 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.1.7.338 | – (nur Test) | 12.12.2026 | Tor-Push nicht mehr doppelt bei korrigierter Torzeit |
 | 2.1.6.337 | – (nur Test) | 11.12.2026 | Start ohne Spielplan-Datei stürzt nicht mehr ab |
 | 2.1.5.336 | – (nur Test) | 08.12.2026 | Schnee auf den Karten klarer (Eiszapfen) |
 | 2.1.4.335 | – (nur Test) | 06.12.2026 | EHV-Endstand statt vorläufigem Live-Stand, Admin-Korrektur ohne zweiten Push |
@@ -200,6 +201,10 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 2.1.7
+
+Live-Ticker: Ein Tor wird jetzt an Seite und Spielstand erkannt, nicht mehr an der Torzeit. Korrigiert der EHV die Zeit nachträglich (z. B. 3:1 von 19:58 auf 20:00), kommt kein zweiter Push. Gemeldete Tore werden im Live-Dokument gemerkt (pushedGoals), und Änderungen an Torzeit oder Schütze werden gespeichert. Function liveTicker geändert – Deploy nötig.
 
 ## Version 2.1.6
 

@@ -145,7 +145,10 @@ function parse(r) {
 }
 
 // ---------- Push ----------
-const goalKey = (q) => q.side + "|" + q.t + "|" + q.score;
+// 2.1.7: Ein Tor wird an Seite und Spielstand erkannt – nicht an der Zeit. Der EHV korrigiert Torzeiten
+// manchmal nachträglich (z. B. 19:58 → 20:00); früher galt das korrigierte Tor als neu und wurde erneut gemeldet.
+const goalKey = (q) => q.side + "|" + q.score;
+const goalSig = (list) => (list || []).map(q => q.side + "|" + q.t + "|" + q.score + "|" + (q.nr || "")).join(",");
 const minute = (t) => Math.floor(num(t) / 60) + 1;
 const isG = (name) => /grizzlys/i.test(String(name || ""));
 function label(name) { return isG(name) ? "Grizzlys" : String(name || "").slice(0, 40); }
@@ -267,18 +270,19 @@ async function tick(db, g, now) {
 
   // Erstes Mal mitten im Spiel (z. B. Function gerade erst deployt): nur merken, keine alten Tore melden.
   const baseline = !prev || prev.status === undefined;
-  const known = new Set(((prev && prev.goals) || []).map(goalKey));
+  // 2.1.7: Gemeldete Tore dauerhaft merken (pushedGoals), damit kein Tor zweimal gemeldet wird
+  const known = new Set([...((prev && prev.goals) || []).map(goalKey), ...((prev && prev.pushedGoals) || [])]);
   const fresh = baseline ? [] : s.goals.filter(q => !known.has(goalKey(q)));
   let periodsPushed = prev ? num(prev.periodsPushed) : s.periodsDone;
   if (baseline) periodsPushed = s.periodsDone;
 
-  const doc = { ...base, ...s, periodsPushed, updatedAt: ts() };
+  const doc = { ...base, ...s, periodsPushed, pushedGoals: [...known, ...s.goals.map(goalKey)].filter((k, i, a) => a.indexOf(k) === i), updatedAt: ts() };
   if (s.status === "final") doc.finalAt = ts(); // 2.1.3: Beginn der Nachprüfung
   if (prev && prev.bullyPushed) doc.bullyPushed = true;
   if (baseline) doc.startedMidGame = true;
 
   const changed = !prev || prev.hs !== s.hs || prev.as !== s.as || prev.status !== s.status || prev.clock !== s.clock
-    || prev.period !== s.period || (prev.goals || []).length !== s.goals.length;
+    || prev.period !== s.period || goalSig(prev.goals) !== goalSig(s.goals); // 2.1.7: auch korrigierte Torzeiten/Schützen speichern
   if (changed) await ref.set(doc, { merge: false });
 
   // 1.26.4: Bully – das Spiel hat begonnen (Wechsel von „pre“ auf ein laufendes Spiel); geht an „Bully & Drittelergebnisse“
