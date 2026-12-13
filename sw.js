@@ -69,7 +69,7 @@ self.addEventListener("notificationclick", event => {
   );
 });
 
-const CACHE = "grizzlys-u15-test-v339";
+const CACHE = "grizzlys-u15-test-v340";
 // Update-Hinweis („Neue Version verfügbar“) für diese Version zeigen? false = Nutzer bekommen sie still beim nächsten Öffnen.
 // In Live wird der Wert beim „Live gehen“ aus dem Häkchen im Admin-Bereich gesetzt.
 const UPDATE_HINWEIS = true;
@@ -78,8 +78,8 @@ const CORE = [
   "./",
   "./index.html",
   "./spielplan.js?h=5afc53c9",
-  "./js/app.js?h=1286b5b7",
-  "./js/app-daten.js?h=894da021",
+  "./js/app.js?h=f53c7b92",
+  "./js/app-daten.js?h=433be97a",
   "./app.css?h=7bae6514",
   "./spielbericht.js?h=7d4b1618",
   "./sprueche.js?h=8335d7f4",

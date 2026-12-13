@@ -50,6 +50,7 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.1.9.340 | – (nur Test) | 13.12.2026 | Ergebnisse vom Wochenende als Bild, Wochenend-Bilder blattfüllend |
 | 2.1.8.339 | – (nur Test) | 12.12.2026 | Spielende auch bei „Pause nach dem 3. Drittel“ |
 | 2.1.7.338 | – (nur Test) | 12.12.2026 | Tor-Push nicht mehr doppelt bei korrigierter Torzeit |
 | 2.1.6.337 | – (nur Test) | 11.12.2026 | Start ohne Spielplan-Datei stürzt nicht mehr ab |
@@ -202,6 +203,10 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 2.1.9
+
+Downloads und Admin › Social Media: neues Bild „Ergebnisse vom Wochenende“ (Fr–So; am Wochenende das laufende, Mo–Do das vergangene; nur Spiele mit Ergebnis; in den Downloads bis 5 Tage nach dem letzten Spiel). Beide Wochenend-Bilder sind jetzt blattfüllend: Die Karten teilen sich immer die ganze Fläche, bei 1–2 Spielen große Karten mit großen Logos, bei 3–6 Spielen Zeilen, deren Inhalte mitwachsen. Sieg grün, Niederlage rot, n. P./n. V. wird angezeigt.
 
 ## Version 2.1.8
 
