@@ -50,6 +50,7 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.1.9.341 | – (nur Test) | 13.12.2026 | Wochenend-Bilder im Stil des Ergebnisbilds |
 | 2.1.9.340 | – (nur Test) | 13.12.2026 | Ergebnisse vom Wochenende als Bild, Wochenend-Bilder blattfüllend |
 | 2.1.8.339 | – (nur Test) | 12.12.2026 | Spielende auch bei „Pause nach dem 3. Drittel“ |
 | 2.1.7.338 | – (nur Test) | 12.12.2026 | Tor-Push nicht mehr doppelt bei korrigierter Torzeit |
@@ -203,6 +204,10 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 2.1.9
+
+Wochenend-Bilder (Vorschau und Ergebnisse) neu gestaltet nach Variante A: Glas-Kacheln, Logos in dunklen Kreisen, Mannschafts-Chip mit Datum/Uhrzeit/Ort. Ergebnis groß ohne Feld, Siege grün mit „SIEG“-Chip, grünem Rand und grünem Ring am Logo des Siegers. Mannschaftsnamen werden nie abgekürzt (bei Bedarf zweizeilig oder kleiner).
 
 ## Version 2.1.9
 

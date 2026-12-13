@@ -3124,39 +3124,40 @@ async function instaWeekend(W0){
   instaBg(c,W,H,rink); if(RES)instaHead(c,W,tag,"Ergeb","nisse"); else instaHead(c,W,tag,"Wochen","ende");
   const N=L.length, word=N===1?" Spiel":" Spiele";
   instaFont(c,800,30);c.fillStyle=IC_.t2;c.textAlign="left";c.fillText(RES?N+word+" vom Wochenende":N+word+" der "+APP_CFG.appName,62,272);
-  /* 2.1.9: Blattfüllend – die Karten teilen sich immer die ganze Fläche, Inhalte wachsen mit */
-  const more=W0.list.length>L.length, top=305, bottom=more?1212:1240, gap=N>4?16:22, rh=(bottom-top-gap*(N-1))/N;
-  const logo=(g,lg,x,y,lr)=>{c.save();c.beginPath();c.arc(x,y,lr,0,Math.PI*2);c.fillStyle="rgba(255,255,255,.94)";c.fill();c.clip();
-    if(lg&&lg.imgs.length)instaPair(c,lg,x,y,lr*1.55);else{instaFont(c,900,lr*.7);c.fillStyle="#12263f";c.textBaseline="middle";c.fillText(shortTeam(g).slice(0,2).toUpperCase(),x,y+1);c.textBaseline="alphabetic"}c.restore()};
-  const fitName=(n,maxW)=>{let nm=shortTeam(n);while(c.measureText(nm).width>maxW&&nm.length>6)nm=nm.slice(0,-2);if(nm!==shortTeam(n))nm=nm.replace(/\s*$/,"")+"…";return nm};
-  const score=(g,r)=>g.cancelled?cxU(g):r?r.hs+":"+r.as:"VS", scoreCol=r=>r?(r.o==="w"?"#5fd18f":r.o==="l"?"#ff8a80":"#fff"):IC_.acc;
+  /* 2.1.9: Blattfüllend – die Kacheln teilen sich immer die ganze Fläche, Inhalte wachsen mit (Stil wie das Ergebnisbild) */
+  const more=W0.list.length>L.length, top=305, bottom=more?1212:1240, gap=N>4?14:20, rh=(bottom-top-gap*(N-1))/N, WIN="#5fd18f";
+  const circ=(n,lg,x,y,lr,ring)=>{c.save();c.beginPath();c.arc(x,y,lr,0,Math.PI*2);c.fillStyle="rgba(20,28,40,.92)";c.fill();c.lineWidth=Math.max(2,lr*(ring?.08:.05));c.strokeStyle=ring||"rgba(255,255,255,.28)";c.stroke();c.clip();
+    if(lg&&lg.imgs.length)instaPair(c,lg,x,y,lr*1.45);else{instaFont(c,900,lr*.7);c.fillStyle="#fff";c.textAlign="center";c.textBaseline="middle";c.fillText(shortTeam(n).slice(0,2).toUpperCase(),x,y+1);c.textBaseline="alphabetic"}c.restore()};
+  /* Namen nie abkürzen: auf bis zu 2 Zeilen umbrechen, sonst Schrift verkleinern */
+  const nameLines=(t,mw,fs0,w8)=>{for(let fs=fs0;fs>=fs0*.8;fs-=1){instaFont(c,w8,fs);if(c.measureText(t).width<=mw)return {fs,lines:[t]}}let fs=fs0;for(;fs>=12;fs-=1){instaFont(c,w8,fs);if(c.measureText(t).width<=mw)return {fs,lines:[t]};
+      const ws=t.split(" ");if(ws.length>1){let best=null;for(let i=1;i<ws.length;i++){const a=ws.slice(0,i).join(" "),b=ws.slice(i).join(" "),m=Math.max(c.measureText(a).width,c.measureText(b).width);if(m<=mw&&(!best||m<best.m))best={m,lines:[a,b]}}if(best)return {fs,lines:best.lines}}}
+    return {fs:12,lines:[t]}};
+  const drawName=(t,x,cy,mw,fs0,align,col,w8)=>{const r=nameLines(t,mw,fs0,w8);instaFont(c,w8,r.fs);c.fillStyle=col;c.textAlign=align;c.textBaseline="middle";const lh=r.fs*1.12;r.lines.forEach((ln,j)=>c.fillText(ln,x,cy+(j-(r.lines.length-1)/2)*lh));c.textBaseline="alphabetic"};
   L.forEach((g,i)=>{const y=top+i*(rh+gap),r=resInfo(g),d=dt(g),home=isHome(g),col=g.team==="B"?"#ff8a00":g.team==="U13"?"#f2b705":"#168cff";
-    c.save();c.shadowColor="rgba(0,0,0,.45)";c.shadowBlur=26;c.shadowOffsetY=8;instaRR(c,48,y,W-96,rh,24);c.fillStyle=IC_.panel(.80);c.fill();c.restore();
-    instaRR(c,48,y,W-96,rh,24);c.lineWidth=2;c.strokeStyle="rgba(255,255,255,.16)";c.stroke();
-    instaRR(c,48,y,12,rh,6);c.fillStyle=col;c.fill();
-    const wd=d.toLocaleDateString("de-DE",{weekday:"short"}).replace(".","").toUpperCase(), place=home?"HEIMSPIEL":"AUSWÄRTS · "+String(g.stadium||"").toUpperCase();
-    const xt=r&&r.x==="so"?"N. P.":r&&r.x==="ot"?"N. V.":"";
-    if(rh>=360){ /* Große Karte (1–2 Spiele): Logos groß nebeneinander, Ergebnis in der Mitte */
-      const k=Math.min(1.25,rh/440), cy=y+rh*.47, lr=Math.min(140,rh*.2), XL=235, XR=845;
-      c.textAlign="center";c.textBaseline="alphabetic";instaFont(c,800,30*k);instaSpace(c,3);
-      const head=wd+" "+f(d)+" · "+g.time+" UHR";c.fillStyle=IC_.t2;const hw=c.measureText(head).width;
-      instaFont(c,900,26*k);const tn=teamName(g.team).toUpperCase(),tw=c.measureText(tn).width+34*k,tot=hw+24+tw;
-      instaRR(c,W/2-tot/2,y+rh*.1,tw,46*k,10);c.fillStyle=col;c.fill();c.fillStyle="#fff";c.fillText(tn,W/2-tot/2+tw/2,y+rh*.1+33*k);
-      instaFont(c,800,30*k);c.fillStyle=IC_.t2;c.textAlign="left";c.fillText(head,W/2-tot/2+tw+24,y+rh*.1+34*k);c.textAlign="center";instaSpace(c,0);
-      [[g.home,logos[i][0],XL],[g.away,logos[i][1],XR]].forEach(([n,lg,x])=>{logo(n,lg,x,cy,lr);instaFont(c,800,Math.min(42,30*k));c.fillStyle=IC_.t1;c.fillText(fitName(n,330),x,cy+lr+52*k)});
-      {let fs=r?Math.min(150,rh*.3):Math.min(80,rh*.17);const sw=(XR-lr)-(XL+lr)-44;do{instaFont(c,900,fs);fs-=4}while(c.measureText(score(g,r)).width>sw&&fs>30)}c.fillStyle=scoreCol(r);c.textBaseline="middle";c.fillText(score(g,r),W/2,cy);c.textBaseline="alphabetic";
-      if(xt){instaFont(c,800,26*k);instaSpace(c,3);c.fillStyle=IC_.t2;c.fillText(xt,W/2,cy+rh*.13);instaSpace(c,0)}
-      instaFont(c,700,22*k);instaSpace(c,2);c.fillStyle=IC_.t3;let pl=place;while(c.measureText(pl).width>W-200&&pl.length>8)pl=pl.slice(0,-1);c.fillText(pl,W/2,y+rh*.93);instaSpace(c,0);
-    }else{ /* Zeile (3–6 Spiele): Inhalte wachsen mit der Kartenhöhe */
-      const k=Math.max(.72,Math.min(1.45,rh/190)), mid=y+rh*.44;
-      c.textAlign="center";c.textBaseline="alphabetic";instaFont(c,800,Math.min(24*k,30));c.fillStyle=IC_.t3;c.fillText(wd,135,y+rh*.33);
-      {let fs=Math.min(44*k,rh*.3);do{instaFont(c,900,fs);fs-=2}while(c.measureText(g.time).width>140&&fs>20)}c.fillStyle="#fff";c.fillText(g.time,135,y+rh*.63);
-      instaFont(c,800,Math.min(20*k,26));c.fillStyle=col;c.fillText(teamName(g.team).toUpperCase(),135,y+rh*.86);
-      const lr=Math.min(40*k,rh*.27);
-      [[g.home,logos[i][0],390],[g.away,logos[i][1],830]].forEach(([n,lg,x])=>{logo(n,lg,x,mid,lr);instaFont(c,800,Math.min(26*k,rh*.16,32));c.fillStyle=IC_.t1;c.fillText(fitName(n,260),x,y+rh*.88)});
-      instaFont(c,900,r?Math.min(56*k,rh*.36,74):Math.min(34*k,rh*.24,46));c.fillStyle=scoreCol(r);c.textBaseline="middle";c.fillText(score(g,r),610,mid);c.textBaseline="alphabetic";
-      instaFont(c,700,Math.min(18*k,22));instaSpace(c,1);c.fillStyle=IC_.t3;const lbs=xt?[xt]:home?["HEIMSPIEL"]:["AUSWÄRTS",String(g.stadium).toUpperCase()];lbs.forEach((lb,j)=>{while(c.measureText(lb).width>180*k&&lb.length>4)lb=lb.slice(0,-1);c.fillText(lb,610,y+rh*(.72+j*.13))});instaSpace(c,0);
-    }
+    const k=Math.max(.7,Math.min(1.9,rh/200)), wd=d.toLocaleDateString("de-DE",{weekday:"short"}).replace(".","").toUpperCase();
+    const win=r&&r.o==="w", xt=r&&r.x==="so"?"n. P.":r&&r.x==="ot"?"n. V.":"";
+    const homeWon=r&&r.hs>r.as||(r&&r.hs===r.as&&((home&&win)||(!home&&!win)));
+    /* Glas-Kachel, bei Sieg mit grünem Rand */
+    instaRR(c,48,y,W-96,rh,26);c.fillStyle="rgba(10,16,26,.55)";c.fill();c.lineWidth=win?3:2;c.strokeStyle=win?"rgba(95,209,143,.75)":"rgba(255,255,255,.14)";c.stroke();
+    /* Kopfzeile: Mannschafts-Chip + Datum, Uhrzeit, Ort */
+    instaFont(c,900,Math.min(22*k,34));instaSpace(c,2);const tn=teamName(g.team).toUpperCase(),tw=c.measureText(tn).width+26*k,ch=Math.min(36*k,52),hy=y+Math.min(20*k,38);
+    instaRR(c,78,hy,tw,ch,8);c.fillStyle=col;c.fill();c.fillStyle="#fff";c.textAlign="center";c.textBaseline="middle";c.fillText(tn,78+tw/2,hy+ch/2+1);
+    let info=wd+" "+f(d)+" · "+g.time+" · "+(home?"HEIMSPIEL":"AUSWÄRTS · "+String(g.stadium||"").toUpperCase());
+    let ifs=Math.min(20*k,30);do{instaFont(c,700,ifs);ifs-=1}while(c.measureText(info).width>W-200-tw-(win?160*k:0)&&ifs>11);c.fillStyle=IC_.t2;c.textAlign="left";c.fillText(info,78+tw+18,hy+ch/2+1);
+    if(win){instaFont(c,900,Math.min(22*k,34));const sw=c.measureText("SIEG").width+26*k;instaRR(c,W-78-sw,hy,sw,ch,8);c.fillStyle=WIN;c.fill();c.fillStyle="#0d2a1a";c.textAlign="center";c.fillText("SIEG",W-78-sw/2,hy+ch/2+1)}
+    c.textBaseline="alphabetic";instaSpace(c,0);
+    /* Körper: Logo · Name · Ergebnis · Name · Logo */
+    const bodyT=hy+ch, av=y+rh-bodyT, big=rh>320, cy=bodyT+av*(big?.4:.5), lr=big?Math.min(av*(N===1?.24:.22),150):Math.min(av*.32,78);
+    const xL=78+lr+10, xR=W-78-lr-10, ringH=r&&homeWon?WIN:null, ringA=r&&!homeWon?WIN:null;
+    circ(g.home,logos[i][0],xL,cy,lr,ringH); circ(g.away,logos[i][1],xR,cy,lr,ringA);
+    const sc=g.cancelled?cxU(g):r?r.hs+":"+r.as:"VS";
+    let sfs=r?Math.min(64*k,big?150:96):Math.min(40*k,big?90:60);instaFont(c,900,sfs,true);const sW=c.measureText(sc).width+20;
+    c.save();c.shadowColor="rgba(0,0,0,.6)";c.shadowBlur=18;c.shadowOffsetY=4;c.fillStyle=r?(win?WIN:"#fff"):IC_.acc;c.textAlign="center";c.textBaseline="middle";c.fillText(sc,W/2,cy+sfs*.04);c.restore();c.textBaseline="alphabetic";
+    if(xt){instaFont(c,800,Math.min(18*k,30));instaSpace(c,2);c.fillStyle=IC_.t2;c.textAlign="center";c.fillText(xt.toUpperCase(),W/2,cy+sfs*.5+Math.min(24*k,40));instaSpace(c,0)}
+    const nf=Math.min(28*k,46), wH=r&&homeWon?900:800, wA=r&&!homeWon?900:800, cH=!r||homeWon?"#fff":"rgba(255,255,255,.72)", cA=!r||!homeWon?"#fff":"rgba(255,255,255,.72)";
+    if(big){ /* große Kachel: Namen unter den Logos */
+      const mw=Math.min(2*lr+160,W/2-sW/2-40-48,2*(xL-66)), ny=cy+lr+nf*1.35;drawName(shortTeam(g.home),xL,ny,mw,nf,"center",cH,wH);drawName(shortTeam(g.away),xR,ny,mw,nf,"center",cA,wA);
+    }else{ const x1=xL+lr+20, mw=(W/2-sW/2-24)-x1;drawName(shortTeam(g.home),x1,cy,mw,nf,"left",cH,wH);drawName(shortTeam(g.away),W-x1,cy,mw,nf,"right",cA,wA)}
   });
   if(more){instaFont(c,800,26);c.fillStyle=IC_.t2;c.textAlign="left";c.fillText("+ "+(W0.list.length-L.length)+" weitere Spiele in der App",62,1250)}
   instaFoot(c,W,APP_CFG.appName+" · Saison "+APP_CFG.season);
