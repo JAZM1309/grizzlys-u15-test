@@ -50,6 +50,7 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.2.0.342 | – (nur Test) | 14.12.2026 | Intro mit animiertem Logo (Bär) |
 | 2.1.9.341 | – (nur Test) | 13.12.2026 | Wochenend-Bilder im Stil des Ergebnisbilds |
 | 2.1.9.340 | – (nur Test) | 13.12.2026 | Ergebnisse vom Wochenende als Bild, Wochenend-Bilder blattfüllend |
 | 2.1.8.339 | – (nur Test) | 12.12.2026 | Spielende auch bei „Pause nach dem 3. Drittel“ |
@@ -204,6 +205,10 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 2.2.0
+
+Das Start-Intro zeigt statt des Logos die Animation „Bär steigt aus dem Wappen und brüllt“ (intro/baer-intro.mp4, 3 s, 140 KB, stumm, aus dem GIF umgewandelt). Hintergrund im Ton des Videos, Strichschrift darüber, Schriftzüge danach; Gameday-Variante wie gehabt. Bei „Bewegung reduzieren“ oder wenn das Video nicht lädt (z. B. offline) bleibt das bisherige Logo. Der Service Worker lässt .mp4 direkt vom Browser laden.
 
 ## Version 2.1.9
 

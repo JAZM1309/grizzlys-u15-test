@@ -69,7 +69,7 @@ self.addEventListener("notificationclick", event => {
   );
 });
 
-const CACHE = "grizzlys-u15-test-v341";
+const CACHE = "grizzlys-u15-test-v342";
 // Update-Hinweis („Neue Version verfügbar“) für diese Version zeigen? false = Nutzer bekommen sie still beim nächsten Öffnen.
 // In Live wird der Wert beim „Live gehen“ aus dem Häkchen im Admin-Bereich gesetzt.
 const UPDATE_HINWEIS = true;
@@ -78,9 +78,9 @@ const CORE = [
   "./",
   "./index.html",
   "./spielplan.js?h=5afc53c9",
-  "./js/app.js?h=bed822e0",
-  "./js/app-daten.js?h=8fcccca2",
-  "./app.css?h=7bae6514",
+  "./js/app.js?h=fc8d07ee",
+  "./js/app-daten.js?h=ff49a138",
+  "./app.css?h=bbb87f50",
   "./spielbericht.js?h=7d4b1618",
   "./sprueche.js?h=8335d7f4",
   "./manifest.webmanifest",
@@ -124,6 +124,8 @@ self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   // 2.1.0: Abfahrtsrechner – Adress- und Routenabfragen nie zwischenspeichern (Adressen bleiben privat)
   if (/(^|\.)(photon\.komoot\.io|routing\.openstreetmap\.de|router\.project-osrm\.org)$/.test(new URL(event.request.url).hostname)) return;
+  // 2.2.0: Videos (Intro) direkt vom Browser laden – Teil-Anfragen (Range) nicht über den Cache bedienen
+  if (/\.mp4(\?|$)/.test(event.request.url)) return;
   if (ANALYTICS_HOST.test(new URL(event.request.url).hostname)) {
     event.respondWith(
       caches.open("grizzlys-consent").then(c => c.match("consent")).then(r => r ? r.text() : "")
