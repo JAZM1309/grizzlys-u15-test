@@ -50,6 +50,7 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.2.1.343 | – (nur Test) | 17.12.2026 | Spruch des Tages ohne Wiederholung bis Saisonende |
 | 2.2.0.342 | – (nur Test) | 14.12.2026 | Intro mit animiertem Logo (Bär) |
 | 2.1.9.341 | – (nur Test) | 13.12.2026 | Wochenend-Bilder im Stil des Ergebnisbilds |
 | 2.1.9.340 | – (nur Test) | 13.12.2026 | Ergebnisse vom Wochenende als Bild, Wochenend-Bilder blattfüllend |
@@ -205,6 +206,10 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 2.2.1
+
+Spruch des Tages: Bis zum letzten Spiel am 20.03.2027 wiederholt sich kein Spruch mehr. Die App zählt ab dem 18.12.2026 pro Art (Tag, Spieltag, Sieg, Niederlage) weiter, statt nach Kalendertag zu wählen; Sieg-/Niederlagen-Spruch bleibt am Spieltag und am Tag danach gleich. Die für 2027/28 vorbereiteten Sprüche (ohne die beiden Saisonstart-Sprüche) sind jetzt schon dabei, dazu 30 neue Tagessprüche und 6 neue Sieg-Sprüche – insgesamt 203. Noch nicht gezeigte kommen zuerst. Die automatische Umstellung am 1.8.2027 entfällt; für 2027/28 kommt eine neue Liste.
 
 ## Version 2.2.0
 

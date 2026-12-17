@@ -2921,10 +2921,25 @@ renderNews();
     if(done.length)return {k:done[0].r.o==="w"?"sieg":"niederlage",g:done[0].g};
     return {k:"allgemein"};
   }
+  /* 2.2.1: Ohne Wiederholung – statt „Tag modulo Anzahl“ zählt die App ab dem 18.12.2026, wie oft jede Art schon dran war,
+     und nimmt den nächsten Spruch der Liste. Sieg/Niederlage: derselbe Spruch am Spieltag und am Tag danach.
+     Erst wenn eine Art aufgebraucht ist, beginnt sie wieder von vorn. */
+  const SPR_START=dayNo(new Date(2026,11,18));
+  function counter(s,now){
+    const today=dayNo(now), mine=games.filter(g=>!g.cancelled), byDay={};
+    mine.forEach(g=>{const d=dayNo(dt(g));(byDay[d]=byDay[d]||[]).push(g)});
+    const lastRes=d=>{const L=(byDay[d]||[]).slice().sort((a,b)=>dt(b)-dt(a));for(const g of L){const r=resInfo(g);if(r&&(r.o==="w"||r.o==="l"))return r.o==="w"?"sieg":"niederlage"}return null};
+    let n=0;
+    if(s.k==="spieltag"){for(let d=SPR_START;d<today;d++)if(byDay[d])n++;return n}
+    if(s.k==="sieg"||s.k==="niederlage"){const gday=s.g?dayNo(dt(s.g)):today;for(let d=SPR_START;d<gday;d++)if(byDay[d]&&lastRes(d)===s.k)n++;return n}
+    for(let d=SPR_START;d<today;d++){if(byDay[d])continue;if(byDay[d-1]&&lastRes(d-1))continue;n++}
+    return n;
+  }
   function pick(list,now){
     now=now||new Date(); list=list||cur().list; if(!list.length)return null;
-    const s=situation(now); let pool=list.filter(x=>x.k===s.k); if(!pool.length)pool=list.filter(x=>x.k==="allgemein"); if(!pool.length)pool=list;
-    return {...pool[dayNo(now)%pool.length],sk:s.k};
+    const s=situation(now); let pool=list.filter(x=>x.k===s.k), k=s.k; if(!pool.length){pool=list.filter(x=>x.k==="allgemein");k="allgemein"} if(!pool.length)pool=list;
+    let i; try{i=counter(k===s.k?s:{k},now)}catch(e){i=dayNo(now)}
+    return {...pool[Math.max(0,i)%pool.length],sk:s.k};
   }
   function render(){
     const box=document.getElementById("spruchCard"); if(!box)return;

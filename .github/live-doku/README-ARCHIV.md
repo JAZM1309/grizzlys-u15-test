@@ -8,6 +8,7 @@ Die Stände von 1.9.1.66 bis 1.9.1.140 hießen ursprünglich alle „1.9.1“ un
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.2.1.343 | – (nur Test) | 17.12.2026 | Spruch des Tages ohne Wiederholung bis Saisonende |
 | 2.2.0.342 | – (nur Test) | 14.12.2026 | Intro mit animiertem Logo (Bär) |
 | 2.1.9.341 | – (nur Test) | 13.12.2026 | Wochenend-Bilder im Stil des Ergebnisbilds |
 | 2.1.9.340 | – (nur Test) | 13.12.2026 | Ergebnisse vom Wochenende als Bild, Wochenend-Bilder blattfüllend |
