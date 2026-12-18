@@ -2158,8 +2158,11 @@ async function instaTable(team){
   return cv;
 }
 /* 5) Jahresrückblick */
-function yearStats(y){
-  const P=games.filter(g=>g.date.startsWith(String(y))&&!g.cancelled).map(g=>({g,r:resInfo(g)})).filter(x=>x.r).sort((a,b)=>dt(a.g)-dt(b.g));
+/* 2.2.3: je Jugend – grp "U15" (U15 A und B) oder "U13"; ohne grp alle */
+const YEAR_GRPS={U15:["A","B"],U13:["U13"]};
+function yearStats(y,grp){
+  const TT=grp&&YEAR_GRPS[grp]?YEAR_GRPS[grp]:null;
+  const P=games.filter(g=>g.date.startsWith(String(y))&&!g.cancelled&&(!TT||TT.includes(g.team))).map(g=>({g,r:resInfo(g)})).filter(x=>x.r).sort((a,b)=>dt(a.g)-dt(b.g));
   const z=()=>({gp:0,w:0,l:0,so:0,gf:0,ga:0,hw:0,shut:0}),T=z(),by=Object.fromEntries(window.TEAM_KEYS.map(k=>[k,z()]));let big=null,streak={n:0,team:""};
   const run=Object.fromEntries(window.TEAM_KEYS.map(k=>[k,0]));
   P.forEach(x=>{[T,by[x.g.team]].forEach(o=>{o.gp++;if(x.r.o==="w"){o.w++;if(isHome(x.g))o.hw++}else o.l++;if(x.r.x==="so"||x.r.o==="d")o.so++;o.gf+=x.r.gs;o.ga+=x.r.os;if(x.r.os===0)o.shut++});
@@ -2168,29 +2171,51 @@ function yearStats(y){
   return {y,P,T,by,big,streak};
 }
 function yearReviewYear(d){d=d||new Date();return d.getMonth()===0?d.getFullYear()-1:d.getFullYear()}
-async function instaYear(y){
+async function instaYear(y,grp){
+  /* 2.2.2: Neu im Stil der Wochenend-Bilder (Glas-Kacheln, Siege grün) und mit allen Mannschaften (U13, U15 A, U15 B) */
   const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
   try{await Promise.all([document.fonts.load('100px "GrizzlyBrush"'),document.fonts.ready])}catch(e){}
-  const Y=yearStats(y),T=Y.T; if(!T.gp)throw new Error("Keine Ergebnisse "+y);
-  const rink=await instaImg(instaRinkSrc());
-  instaBg(c,W,H,rink); instaHead(c,W,APP_CFG.age,"Jahres","rückblick");
-  instaFont(c,900,40);c.fillStyle=IC_.acc;c.fillText(String(y),62,276);const yw=c.measureText(String(y)).width;instaFont(c,800,30);c.fillStyle=IC_.t2;c.fillText(" in Zahlen – U15 A und U15 B",62+yw,276);
-  const gd=T.gf-T.ga,tiles=[[T.gp,"Spiele"],[T.w,T.w===1?"Sieg":"Siege"],[T.gf,"Tore"],[(gd>0?"+":"")+gd,"Tordifferenz"],[T.hw,T.hw===1?"Heimsieg":"Heimsiege"],[Y.streak.n>=2?Y.streak.n:T.shut,Y.streak.n>=2?"Siege in Folge":"Zu-null-Spiele"]];
-  const tx=62,ty=330,tw=(W-124-24)/2,th=150;
-  tiles.forEach(([v,l],i)=>{const x=tx+(i%2)*(tw+24),y=ty+Math.floor(i/2)*(th+22);
-    c.save();c.shadowColor="rgba(0,0,0,.45)";c.shadowBlur=30;c.shadowOffsetY=10;instaRR(c,x,y,tw,th,26);c.fillStyle=i===1?IC_.accA(.94):IC_.panel(.78);c.fill();c.restore();
-    instaRR(c,x,y,tw,th,26);c.lineWidth=2;c.strokeStyle=i===1?IC_.accLight:"rgba(255,255,255,.18)";c.stroke();
-    c.textAlign="left";c.textBaseline="alphabetic";instaFont(c,900,84);c.fillStyle=i===1?IC_.accTx:"#fff";c.fillText(String(v),x+32,y+96);
-    instaFont(c,800,26);instaSpace(c,2);c.fillStyle=i===1?IC_.accTx2:IC_.t3;c.fillText(l.toUpperCase(),x+34,y+132);instaSpace(c,0)});
-  let y0=ty+3*(th+22)+8;
-  if(Y.big){const b=Y.big,opp=shortTeam(opponent(b.g));c.save();c.shadowColor="rgba(0,0,0,.45)";c.shadowBlur=30;instaRR(c,62,y0,W-124,128,26);c.fillStyle="rgba(255,255,255,.94)";c.fill();c.restore();
-    instaFont(c,800,24);instaSpace(c,2);c.fillStyle=IC_.accDark;c.fillText("HÖCHSTER SIEG",96,y0+44);instaSpace(c,0);
-    instaFont(c,900,54);c.fillStyle="#071b33";const sc=b.r.gs+":"+b.r.os;c.fillText(sc,96,y0+104);const sw=c.measureText(sc).width;
-    instaFont(c,800,32);let t="gegen "+opp+" · "+teamName(b.g.team)+" · "+b.g.date.slice(8,10)+"."+b.g.date.slice(5,7)+".";while(c.measureText(t).width>W-124-sw-80&&t.length>12)t=t.slice(0,-2);c.fillStyle="#3b4f66";c.fillText(t,96+sw+24,y0+100);y0+=150}
-  window.TEAM_KEYS.forEach(t=>{const o=Y.by[t];if(!o||!o.gp)return;instaRR(c,62,y0,W-124,62,31);c.fillStyle=IC_.panel(.72);c.fill();
-    instaRR(c,70,y0+8,120,46,23);c.fillStyle=t==="B"?"#ff8a00":t==="U13"?"#f2b705":"#168cff";c.fill();instaFont(c,900,26);c.textAlign="center";c.textBaseline="middle";c.fillStyle=t==="B"?"#3a1d00":t==="U13"?"#3a2c00":"#fff";c.fillText(teamName(t),130,y0+32);
-    c.textAlign="left";instaFont(c,800,28);c.fillStyle=IC_.t1;c.fillText(`${o.gp} ${o.gp===1?"Spiel":"Spiele"} · ${o.w} S · ${o.l} N · Tore ${o.gf}:${o.ga}`,214,y0+32);c.textBaseline="alphabetic";y0+=76});
-  instaFoot(c,W,"Saison "+APP_CFG.season+" · "+APP_CFG.club);
+  const Y=yearStats(y,grp),T=Y.T; if(!T.gp)throw new Error("Keine Ergebnisse "+y);
+  const rink=await instaImg(instaRinkSrc()), WIN="#5fd18f";
+  instaBg(c,W,H,rink); instaHead(c,W,(grp?grp+" · ":"")+y,"Jahres","rückblick");
+  const order=["U13","A","B"].filter(t=>window.TEAM_KEYS.includes(t)), teams=order.filter(t=>Y.by[t]&&Y.by[t].gp).concat(window.TEAM_KEYS.filter(t=>!order.includes(t)&&Y.by[t]&&Y.by[t].gp));
+  const tn=teams.map(t=>teamName(t)), list=tn.length>1?tn.slice(0,-1).join(", ")+" und "+tn[tn.length-1]:tn[0]||"";
+  instaFont(c,800,30);c.fillStyle=IC_.t2;c.textAlign="left";let sub=String(y)+" in Zahlen – "+(grp==="U13"?"Young Grizzlys U13":list);let fs=30;while(c.measureText(sub).width>W-124&&fs>20){fs--;instaFont(c,800,fs)}c.fillText(sub,62,272);
+  const glass=(x,yy,w,h,win)=>{instaRR(c,x,yy,w,h,26);c.fillStyle="rgba(10,16,26,.55)";c.fill();c.lineWidth=win?3:2;c.strokeStyle=win?"rgba(95,209,143,.75)":"rgba(255,255,255,.14)";c.stroke()};
+  const chip=(t,x,yy,h,right)=>{instaFont(c,900,h*.56);instaSpace(c,2);const s=teamName(t).toUpperCase(),w=c.measureText(s).width+h*.7;if(right)x-=w;instaRR(c,x,yy,w,h,8);c.fillStyle=t==="B"?"#ff8a00":t==="U13"?"#f2b705":"#168cff";c.fill();c.fillStyle=t==="A"?"#fff":t==="B"?"#3a1d00":"#3a2c00";c.textAlign="center";c.textBaseline="middle";c.fillText(s,x+w/2,yy+h/2+1);c.textBaseline="alphabetic";instaSpace(c,0);return w};
+  /* Kacheln 2×3 */
+  const gd=T.gf-T.ga,tiles=[[T.gp,"Spiele"],[T.w,T.w===1?"Sieg":"Siege",1],[T.gf,"Tore"],[(gd>0?"+":"")+gd,"Tordifferenz"],[T.hw,T.hw===1?"Heimsieg":"Heimsiege"],[Y.streak.n>=2?Y.streak.n:T.shut,Y.streak.n>=2?"Siege in Folge":"Zu-null-Spiele"]];
+  const tx=48,ty=312,gap=20,tw=(W-96-gap)/2,th=128;
+  tiles.forEach(([v,l,win],i)=>{const x=tx+(i%2)*(tw+gap),yy=ty+Math.floor(i/2)*(th+gap);glass(x,yy,tw,th,win);
+    c.textAlign="left";c.textBaseline="alphabetic";c.save();c.shadowColor="rgba(0,0,0,.5)";c.shadowBlur=14;instaFont(c,900,86,true);c.fillStyle=win?WIN:"#fff";c.fillText(String(v),x+32,yy+84);c.restore();
+    instaFont(c,800,24);instaSpace(c,2);c.fillStyle=win?WIN:IC_.t2;c.fillText(l.toUpperCase(),x+34,yy+114);instaSpace(c,0)});
+  const multi=teams.length>1;
+  if(!multi){ /* nur eine Mannschaft: statt der Mannschaftszeile zwei weitere Kacheln */
+    const aw=T.w-T.hw;[[(T.gf/T.gp).toFixed(1).replace(".",","),"Tore pro Spiel"],[aw,aw===1?"Auswärtssieg":"Auswärtssiege"]].forEach(([v,l],i)=>{tiles.push([v,l])});
+    tiles.slice(6).forEach(([v,l],k)=>{const i=6+k,x=tx+(i%2)*(tw+gap),yy=ty+Math.floor(i/2)*(th+gap);glass(x,yy,tw,th,false);
+      c.textAlign="left";c.textBaseline="alphabetic";c.save();c.shadowColor="rgba(0,0,0,.5)";c.shadowBlur=14;instaFont(c,900,86,true);c.fillStyle="#fff";c.fillText(String(v),x+32,yy+84);c.restore();
+      instaFont(c,800,24);instaSpace(c,2);c.fillStyle=IC_.t2;c.fillText(l.toUpperCase(),x+34,yy+114);instaSpace(c,0)})}
+  let y0=ty+Math.ceil(tiles.length/2)*(th+gap);
+  const foot=1214, rows=multi?teams.length:0, rh=rows?Math.min(96,Math.max(70,(foot-y0-(Y.big?250:0)-gap*rows)/rows)):0;
+  /* Höchster Sieg – Name nie abkürzen (bei Bedarf zweizeilig) */
+  if(Y.big){const b=Y.big,opp=shortTeam(opponent(b.g)),bh=foot-y0-rows*(rh+gap);const hh=Math.max(170,bh);glass(48,y0,W-96,hh,true);
+    instaFont(c,800,24);instaSpace(c,2);c.fillStyle=WIN;c.textAlign="left";c.fillText("HÖCHSTER SIEG",82,y0+52);instaSpace(c,0);
+    chip(b.g.team,W-82,y0+22,40,true);
+    const sc=b.r.gs+":"+b.r.os;c.textAlign="left";c.save();c.shadowColor="rgba(0,0,0,.5)";c.shadowBlur=14;instaFont(c,900,Math.min(120,hh*.5),true);c.fillStyle=WIN;c.textBaseline="middle";const cy=y0+hh*.6;c.fillText(sc,82,cy);c.restore();
+    instaFont(c,900,Math.min(120,hh*.5),true);const sw=c.measureText(sc).width;c.textBaseline="alphabetic";
+    const x1=82+sw+40, mw=W-82-x1, txt="gegen "+opp; let f2=40, lines=[txt];
+    for(;f2>=24;f2--){instaFont(c,800,f2);if(c.measureText(txt).width<=mw){lines=[txt];break}const ws=txt.split(" ");let best=null;for(let i=1;i<ws.length;i++){const p1=ws.slice(0,i).join(" "),p2=ws.slice(i).join(" "),m=Math.max(c.measureText(p1).width,c.measureText(p2).width);if(m<=mw&&(!best||m<best.m))best={m,l:[p1,p2]}}if(best){lines=best.l;break}}
+    instaFont(c,800,f2);c.fillStyle="#fff";c.textBaseline="middle";const lh=f2*1.15,dl=b.g.date.slice(8,10)+"."+b.g.date.slice(5,7)+"."+b.g.date.slice(0,4)+(isHome(b.g)?" · Heimspiel":" · Auswärts");
+    lines.forEach((ln,j)=>c.fillText(ln,x1,cy-(lines.length)*lh/2+lh*(j+.5)-14));instaFont(c,700,24);c.fillStyle=IC_.t2;c.fillText(dl,x1,cy+lines.length*lh/2+10);c.textBaseline="alphabetic";
+    y0+=hh+gap}
+  /* Eine Zeile je Mannschaft */
+  (rows?teams:[]).forEach(t=>{const o=Y.by[t];glass(48,y0,W-96,rh,false);const cw=chip(t,78,y0+(rh-46)/2,46);
+    const parts=[[o.gp,o.gp===1?"Spiel":"Spiele","#fff"],[o.w,o.w===1?"Sieg":"Siege",WIN],[o.l,o.l===1?"Niederlage":"Niederlagen","#fff"],[o.gf+":"+o.ga,"Tore","#fff"]];
+    let x=78+cw+30;const cy=y0+rh/2;c.textBaseline="middle";c.textAlign="left";
+    let fs=36;const meas=()=>{let w=0;parts.forEach(([v,l])=>{instaFont(c,900,fs,true);w+=c.measureText(String(v)).width+8;instaFont(c,700,fs*.62);w+=c.measureText(l).width+26});return w};while(meas()>W-82-x&&fs>22)fs--;
+    parts.forEach(([v,l,col])=>{instaFont(c,900,fs,true);c.fillStyle=col;c.fillText(String(v),x,cy+1);x+=c.measureText(String(v)).width+8;instaFont(c,700,fs*.62);c.fillStyle=IC_.t2;c.fillText(l,x,cy+2);x+=c.measureText(l).width+26});
+    c.textBaseline="alphabetic";y0+=rh+gap});
+  instaFoot(c,W,"Kalenderjahr "+y+" · "+APP_CFG.club);
   return cv;
 }
 function instaClose(){const m=document.getElementById("instaModal");if(m){m.hidden=true;m.setAttribute("aria-hidden","true")}const a=document.getElementById("adminModal");document.body.style.overflow=(a&&!a.hidden)?"hidden":""}
@@ -2203,7 +2228,7 @@ async function instaOpen(g,type,pub=false){
   /* 1.9.1.137: Kurzfassung des Spielberichts als Text zum Ergebnisbild */
   const capBox=m.querySelector("#instaCap"),capOn=m.querySelector("#instaCapOn"),capTx=m.querySelector("#instaCapTx"),bC=m.querySelector("#instaCopy");
   const special=type==="table"||type==="year"||type==="weekend";
-  m.querySelector("#instaTitle").textContent=type==="table"?"Tabelle als Bild":type==="year"?"Jahresrückblick":type==="weekend"?(g&&g.res?"Wochenend-Ergebnisse als Bild":"Wochenende als Bild"):"Social-Media-Bild";
+  m.querySelector("#instaTitle").textContent=type==="table"?"Tabelle als Bild":type==="year"?"Jahresrückblick"+(g&&g.grp?" "+g.grp:""):type==="weekend"?(g&&g.res?"Wochenend-Ergebnisse als Bild":"Wochenende als Bild"):"Social-Media-Bild";
   const cap=type==="result"?instaCaption(g,pub):"";
   capBox.hidden=!cap; bC.hidden=!cap; capTx.value=cap; capOn.checked=!!cap;
   capOn.onchange=()=>{capTx.disabled=!capOn.checked};capTx.disabled=false;
@@ -2212,9 +2237,9 @@ async function instaOpen(g,type,pub=false){
   bC.onclick=async()=>{if(await copyCap()){bC.textContent="✓ Kopiert";setTimeout(()=>bC.textContent="Text kopieren",1800)}else{capTx.focus();capTx.select()}};
   body.textContent="Bild wird erstellt …";hint.textContent="";bS.disabled=bD.disabled=true;m.hidden=false;m.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
   try{
-    const cv=type==="table"?await instaTable(g.team):type==="year"?await instaYear(g.year):type==="weekend"?await instaWeekend(g):await instaDraw(g,type), blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+    const cv=type==="table"?await instaTable(g.team):type==="year"?await instaYear(g.year,g.grp):type==="weekend"?await instaWeekend(g):await instaDraw(g,type), blob=await new Promise(r=>cv.toBlob(r,"image/png"));
     if(!blob)throw new Error("Bild konnte nicht erzeugt werden");
-    const name=type==="weekend"?"young-grizzlys-wochenende-"+(g.res?"ergebnisse-":"")+g.list[0].date+".png":type==="table"?"grizzlys-u15"+g.team.toLowerCase()+"-tabelle-"+new Date().toISOString().slice(0,10)+".png":type==="year"?"grizzlys-u15-jahresrueckblick-"+g.year+".png":"grizzlys-u15"+g.team.toLowerCase()+"-"+g.date+"-"+(g.cancelled?(g.postponed?"verlegt":"abgesagt"):type==="result"?"ergebnis":type==="moved"?"verlegung":"ankuendigung")+".png", file=new File([blob],name,{type:"image/png"}), url=URL.createObjectURL(blob);
+    const name=type==="weekend"?"young-grizzlys-wochenende-"+(g.res?"ergebnisse-":"")+g.list[0].date+".png":type==="table"?"grizzlys-u15"+g.team.toLowerCase()+"-tabelle-"+new Date().toISOString().slice(0,10)+".png":type==="year"?"young-grizzlys-"+String(g.grp||"alle").toLowerCase()+"-jahresrueckblick-"+g.year+".png":"grizzlys-u15"+g.team.toLowerCase()+"-"+g.date+"-"+(g.cancelled?(g.postponed?"verlegt":"abgesagt"):type==="result"?"ergebnis":type==="moved"?"verlegung":"ankuendigung")+".png", file=new File([blob],name,{type:"image/png"}), url=URL.createObjectURL(blob);
     body.innerHTML="";const img=new Image();img.src=url;img.alt="Vorschau des Bildes";img.className="instaPreview";body.appendChild(img);
     const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
     bS.hidden=!canShare;bS.disabled=false;bD.disabled=false;
@@ -2242,7 +2267,7 @@ function instaCaption(g,pub){
 const admSoc={f:"next",t:"",n:12};
 function renderAdmSocial(){
   const box=document.getElementById("admSocial"); if(!box)return;
-  const now=Date.now(), day=86400000, yy=yearReviewYear(), yN=yearStats(yy).T.gp;
+  const now=Date.now(), day=86400000, yy=yearReviewYear(), yN=yearStats(yy,"U15").T.gp, yN13=yearStats(yy,"U13").T.gp;
   const sub=g=>`${esc(teamName(g.team))} · ${esc(dt(g).toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"}))} · ${isHome(g)?"Heim":"Ausw."}`;
   const opp=g=>esc(shortTeam(opponent(g)));
   /* jetzt passend: wie unter Downloads (Spieltag 5 Tage vorher, Ergebnis bis 5 Tage danach, Verlegungen) */
@@ -2258,11 +2283,11 @@ function renderAdmSocial(){
   const row=(g,i)=>{const r=resInfo(g),mv=instaMoved(g);return `<div class="socRow team${esc(g.team)}" data-row="${i}"><div class="socRowTx"><b>${opp(g)}</b><small>${sub(g)}${g.cancelled?" · "+(g.postponed?"verlegt, Termin offen":"abgesagt"):""}</small></div><div class="socRowB">${admSoc.f==="next"?`<button type="button" class="admBtn" data-k="announce">📣 Spieltag</button>${mv?'<button type="button" class="admBtn" data-k="moved">🔁 Verlegung</button>':""}`:`<button type="button" class="admBtn${r?" pri":""}" data-k="result"${r?"":" disabled"}>${r?"🏆 "+r.hs+":"+r.as:"Ergebnis fehlt"}</button>`}</div></div>`};
   const chip=(k,v,l)=>`<button type="button" class="${admSoc[k]===v?"on":""}" data-${k}="${v}">${l}</button>`;
   box.innerHTML=`<div class="socSec"><div class="socH">Jetzt passend <small>sehen Nutzer auch unter Downloads</small></div>${now1.length?`<div class="socCards">${now1.map(card).join("")}</div>`:'<div class="small socEmpty">Gerade steht kein Spieltag und kein frisches Ergebnis an.</div>'}</div>
-  <div class="socSec"><div class="socH">Saison</div><div class="socTiles"><button type="button" class="socTile teamA" data-x="tA"><span>📊</span><b>Tabelle</b><small>${esc(teamName("A"))}</small></button><button type="button" class="socTile teamB" data-x="tB"><span>📊</span><b>Tabelle</b><small>${esc(teamName("B"))}</small></button><button type="button" class="socTile teamU13" data-x="tU13"><span>📊</span><b>Tabelle</b><small>${esc(teamName("U13"))}</small></button><button type="button" class="socTile" data-x="w"${weekendGames(ALL_GAMES).length?"":" disabled"}><span>📅</span><b>Wochenende</b><small>${weekendGames(ALL_GAMES).length||"keine"} Spiele</small></button><button type="button" class="socTile" data-x="wr"${weekendResGames(ALL_GAMES).length?"":" disabled"}><span>🏁</span><b>Ergebnisse</b><small>Wochenende · ${weekendResGames(ALL_GAMES).length||"keine"}</small></button><button type="button" class="socTile" data-x="y"${yN?"":" disabled"}><span>🎆</span><b>Rückblick</b><small>${yy}${yN?"":" · noch leer"}</small></button></div></div>
+  <div class="socSec"><div class="socH">Saison</div><div class="socTiles"><button type="button" class="socTile teamA" data-x="tA"><span>📊</span><b>Tabelle</b><small>${esc(teamName("A"))}</small></button><button type="button" class="socTile teamB" data-x="tB"><span>📊</span><b>Tabelle</b><small>${esc(teamName("B"))}</small></button><button type="button" class="socTile teamU13" data-x="tU13"><span>📊</span><b>Tabelle</b><small>${esc(teamName("U13"))}</small></button><button type="button" class="socTile" data-x="w"${weekendGames(ALL_GAMES).length?"":" disabled"}><span>📅</span><b>Wochenende</b><small>${weekendGames(ALL_GAMES).length||"keine"} Spiele</small></button><button type="button" class="socTile" data-x="wr"${weekendResGames(ALL_GAMES).length?"":" disabled"}><span>🏁</span><b>Ergebnisse</b><small>Wochenende · ${weekendResGames(ALL_GAMES).length||"keine"}</small></button><button type="button" class="socTile" data-x="y"${yN?"":" disabled"}><span>🎆</span><b>Rückblick U15</b><small>${yy}${yN?"":" · noch leer"}</small></button><button type="button" class="socTile" data-x="y13"${yN13?"":" disabled"}><span>🎆</span><b>Rückblick U13</b><small>${yy}${yN13?"":" · noch leer"}</small></button></div></div>
   <div class="socSec"><div class="socH">Alle Spiele</div><div class="admFlt socFlt">${chip("f","next","Kommende")}${chip("f","past","Gespielt")}<span class="socSp"></span>${chip("t","","Alle")}${chip("t","A","A")}${chip("t","B","B")}${chip("t","U13","U13")}</div>
    <div class="socRows">${list.slice(0,admSoc.n).map(row).join("")||'<div class="small socEmpty">Keine Spiele.</div>'}</div>${list.length>admSoc.n?`<button type="button" class="admMore socMore">Alle ${list.length} Spiele anzeigen</button>`:""}</div>`;
   box.querySelectorAll("[data-now]").forEach(b=>{const x=now1[Number(b.dataset.now)];b.onclick=()=>instaOpen(x.g,x.type)});
-  box.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{const k=b.dataset.x;if(k==="w")instaOpen({list:weekendGames(ALL_GAMES)},"weekend");else if(k==="wr")instaOpen({list:weekendResGames(ALL_GAMES),res:true},"weekend");else if(k==="y")instaOpen({year:yy},"year");else instaOpen({team:k.slice(1)},"table")});
+  box.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{const k=b.dataset.x;if(k==="w")instaOpen({list:weekendGames(ALL_GAMES)},"weekend");else if(k==="wr")instaOpen({list:weekendResGames(ALL_GAMES),res:true},"weekend");else if(k==="y")instaOpen({year:yy,grp:"U15"},"year");else if(k==="y13")instaOpen({year:yy,grp:"U13"},"year");else instaOpen({team:k.slice(1)},"table")});
   box.querySelectorAll(".socRow").forEach(r=>{const g=list[Number(r.dataset.row)];r.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>instaOpen(g,b.dataset.k))});
   box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{admSoc.f=b.dataset.f;admSoc.n=12;renderAdmSocial()});
   box.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{admSoc.t=b.dataset.t;renderAdmSocial()});
@@ -2285,7 +2310,7 @@ function renderInstaDownloads(){
   window.dlInstaFresh=items.filter(x=>x.type==="result"||x.type==="announce"||x.type==="moved").length; try{window.dlTabBadge&&window.dlTabBadge()}catch(e){}
   const ord={result:0,moved:1,announce:2,weekend:2.5,year:3,table:4}; items.sort((a,b)=>a.type===b.type?a.t-b.t:ord[a.type]-ord[b.type]);
   /* 1.30.0: Tabelle immer, Jahresrückblick vom 20.12. bis 31.1. */
-  {const d=new Date(now),yy=yearReviewYear(d);if(((d.getMonth()===11&&d.getDate()>=20)||d.getMonth()===0)&&yearStats(yy).T.gp)items.push({g:{year:yy},type:"year",t:0});
+  {const d=new Date(now),yy=yearReviewYear(d);if((d.getMonth()===11&&d.getDate()>=20)||d.getMonth()===0)["U15","U13"].forEach((grp,j)=>{if(YEAR_GRPS[grp].some(t=>window.MY_TEAMS?window.MY_TEAMS.includes(t):true)&&yearStats(yy,grp).T.gp)items.push({g:{year:yy,grp},type:"year",t:j/10})});
    window.MY_TEAMS.forEach(t=>{if(standings[t]&&Array.isArray(standings[t].rows)&&standings[t].rows.length)items.push({g:{team:t},type:"table",t:0})});}
   /* 1.43.0: Wochenend-Vorschau – ab Montag für das kommende Wochenende (Fr–So), solange dort Spiele anstehen */
   {const wl=weekendGames(games,now);if(wl.length&&wl.some(g=>dt(g).getTime()+2*3600000>now))items.push({g:{list:wl},type:"weekend",t:-1});}
@@ -2304,7 +2329,7 @@ function renderInstaDownloads(){
   box.innerHTML=items.map((x,i)=>{const g=x.g, cls="team"+g.team;
     if(x.type==="table"){const st=standRow(g.team,sbOwn(g.team));return `<button class="downloadCard dlInstaItem ${cls}" data-i="${i}" type="button"><span class="dlIcon">${icT}</span><b>Tabelle · ${esc(teamName(g.team))}</b><small>${st&&st.r?"Platz "+esc(String(st.r))+" · ":""}${esc(INSTA_LEAGUE[g.team]||"")}</small>${go}</button>`}
     if(x.type==="weekend"){const L=g.list,f=d=>d.toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"}).replace(/\.$/,"");return `<button class="downloadCard dlInstaItem teamA" data-i="${i}" type="button"><span class="dlIcon">${icA}</span><b>${g.res?"Ergebnisse vom Wochenende":"Wochenende"} · ${L.length} ${L.length===1?"Spiel":"Spiele"}</b><small>${esc(f(dt(L[0])))}${L.length>1&&dt(L[0]).toDateString()!==dt(L[L.length-1]).toDateString()?" – "+esc(f(dt(L[L.length-1]))):""} · alle deine Mannschaften</small>${go}</button>`}
-    if(x.type==="year")return `<button class="downloadCard dlInstaItem teamB" data-i="${i}" type="button"><span class="dlIcon">${icR}</span><b>Jahresrückblick ${g.year}</b><small>U15 A und B in Zahlen</small>${go}</button>`;
+    if(x.type==="year")return `<button class="downloadCard dlInstaItem teamB" data-i="${i}" type="button"><span class="dlIcon">${icR}</span><b>Jahresrückblick ${esc(g.grp||"")} ${g.year}</b><small>${g.grp==="U13"?"U13 in Zahlen":"U15 A und U15 B in Zahlen"}</small>${go}</button>`;
     const title=x.type==="result"?"Ergebnis "+x.r.hs+":"+x.r.as:x.type==="moved"?"Spielverlegung":"Spieltag";
     return `<button class="downloadCard dlInstaItem ${cls}" data-i="${i}" type="button"><span class="dlIcon">${x.type==="result"?icR:icA}</span><b>${title} · ${esc(teamName(g.team))}</b><small>${esc(shortTeam(g.home))} – ${esc(shortTeam(g.away))} · ${esc(dt(g).toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"}))}</small><svg class="ic dlGo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></button>`}).join("");
   box.querySelectorAll(".dlInstaItem").forEach(b=>{const x=items[Number(b.dataset.i)];b.onclick=()=>instaOpen(x.g,x.type,true)});
@@ -2314,9 +2339,9 @@ function renderInstaDownloads(){
 /* 1.63.0: Vorschaubilder statt Symbolen – werden erst erzeugt, wenn der Eintrag sichtbar ist, nacheinander und klein zwischengespeichert */
 const instaThumbCache=new Map();let instaThumbQ=Promise.resolve(),instaThumbObs=null;
 function instaThumbKey(x){return (IC_.v?"v|":"")+instaThumbKey0(x)}
-function instaThumbKey0(x){const g=x.g;if(x.type==="table"){const s=standings[g.team];return "t:"+g.team+":"+(s&&s.updated||"")+":"+(s&&s.rows?s.rows.length:0)}if(x.type==="year")return "y:"+g.year;if(x.type==="weekend")return "w:"+(g.res?"r:":"")+g.list.map(z=>z.date+z.time+z.team).join(",");const r=resInfo(g);return x.type+":"+g.date+g.time+g.team+":"+(r?r.hs+"-"+r.as:"")}
+function instaThumbKey0(x){const g=x.g;if(x.type==="table"){const s=standings[g.team];return "t:"+g.team+":"+(s&&s.updated||"")+":"+(s&&s.rows?s.rows.length:0)}if(x.type==="year")return "y:"+(g.grp||"")+":"+g.year;if(x.type==="weekend")return "w:"+(g.res?"r:":"")+g.list.map(z=>z.date+z.time+z.team).join(",");const r=resInfo(g);return x.type+":"+g.date+g.time+g.team+":"+(r?r.hs+"-"+r.as:"")}
 function instaThumbMake(x){const k=instaThumbKey(x);if(instaThumbCache.has(k))return Promise.resolve(instaThumbCache.get(k));
-  const p=instaThumbQ.then(async()=>{const g=x.g;const cv=x.type==="table"?await instaTable(g.team):x.type==="year"?await instaYear(g.year):x.type==="weekend"?await instaWeekend(g):await instaDraw(g,x.type);
+  const p=instaThumbQ.then(async()=>{const g=x.g;const cv=x.type==="table"?await instaTable(g.team):x.type==="year"?await instaYear(g.year,g.grp):x.type==="weekend"?await instaWeekend(g):await instaDraw(g,x.type);
     const t=document.createElement("canvas");t.width=144;t.height=180;t.getContext("2d").drawImage(cv,0,0,144,180);const u=t.toDataURL("image/jpeg",.82);instaThumbCache.set(k,u);return u}).catch(e=>{console.warn(e);return null});
   instaThumbQ=p.then(()=>new Promise(r=>setTimeout(r,60)));return p}
 function instaThumbs(box,items){

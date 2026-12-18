@@ -50,6 +50,8 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.2.3.345 | – (nur Test) | 18.12.2026 | Jahresrückblick je Jugend (U15 und U13) |
+| 2.2.2.344 | – (nur Test) | 18.12.2026 | Jahresrückblick neu gestaltet, mit U13 |
 | 2.2.1.343 | – (nur Test) | 17.12.2026 | Spruch des Tages ohne Wiederholung bis Saisonende |
 | 2.2.0.342 | – (nur Test) | 14.12.2026 | Intro mit animiertem Logo (Bär) |
 | 2.1.9.341 | – (nur Test) | 13.12.2026 | Wochenend-Bilder im Stil des Ergebnisbilds |
@@ -206,6 +208,14 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 2.2.3
+
+Jahresrückblick getrennt nach Jugend: ein Bild für die U15 (U15 A und U15 B, mit einer Zeile je Mannschaft) und eines für die U13 (statt der Mannschaftszeile zwei weitere Kacheln: Tore pro Spiel und Auswärtssiege). Oben rechts steht „U15 · 2026“ bzw. „U13 · 2026“. In den Downloads (20.12.–31.1.) erscheinen sie für die gewählten Mannschaften, im Admin › Social Media gibt es je eine Kachel „Rückblick U15“ und „Rückblick U13“. Dateiname young-grizzlys-u15-/u13-jahresrueckblick-JAHR.png.
+
+## Version 2.2.2
+
+Jahresrückblick (Downloads 20.12.–31.1., Admin › Social Media): im Stil der Wochenend-Bilder mit Glas-Kacheln, Siege grün hervorgehoben. Untertitel nennt alle Mannschaften mit Spielen (U13, U15 A, U15 B), oben rechts steht das Jahr statt „U15“. Höchster Sieg mit vollem Gegnernamen (bei Bedarf zweizeilig), Datum und Heim/Auswärts. Je Mannschaft eine Zeile mit Spielen, Siegen, Niederlagen und Toren. Fußzeile „Kalenderjahr“ statt Saison.
 
 ## Version 2.2.1
 
