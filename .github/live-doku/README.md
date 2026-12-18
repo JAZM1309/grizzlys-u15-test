@@ -50,6 +50,7 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.2.4.346 | – (nur Test) | 18.12.2026 | Neues App-Icon: G mit Strichschrift |
 | 2.2.3.345 | – (nur Test) | 18.12.2026 | Jahresrückblick je Jugend (U15 und U13) |
 | 2.2.2.344 | – (nur Test) | 18.12.2026 | Jahresrückblick neu gestaltet, mit U13 |
 | 2.2.1.343 | – (nur Test) | 17.12.2026 | Spruch des Tages ohne Wiederholung bis Saisonende |
@@ -209,6 +210,10 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
 
+## Version 2.2.4
+
+Neues App-Icon (Variante A): auf Vereinsblau ein großes weißes G aus „GRIZZLYS“, das rechts über den Rand läuft, dahinter das G als dicke weiße Strichschrift, links senkrecht „YOUNG“. In der Test-App mit orangem TEST-Balken (icon-192/512/maskable), ohne Balken in img/icons-2027 und als app-icons-live.zip für das Live-Repo (Icons werden von „Live gehen“ nicht übernommen und müssen dort von Hand ersetzt werden). Benachrichtigungs-Icons bleiben unverändert.
+
 ## Version 2.2.3
 
 Jahresrückblick getrennt nach Jugend: ein Bild für die U15 (U15 A und U15 B, mit einer Zeile je Mannschaft) und eines für die U13 (statt der Mannschaftszeile zwei weitere Kacheln: Tore pro Spiel und Auswärtssiege). Oben rechts steht „U15 · 2026“ bzw. „U13 · 2026“. In den Downloads (20.12.–31.1.) erscheinen sie für die gewählten Mannschaften, im Admin › Social Media gibt es je eine Kachel „Rückblick U15“ und „Rückblick U13“. Dateiname young-grizzlys-u15-/u13-jahresrueckblick-JAHR.png.
@@ -326,7 +331,7 @@ Ergebnisse, die automatisch vom EHV übernommen wurden (source ehv), werden 3 Ta
 - **Vereinsdesign für alle** (vorher Vorschau): `html.dv` ist Standard, `grizzlysD27=off` nur noch als Notschalter im Admin-Bereich („Altes Design“, nur auf dem Gerät).
 - **Weihnachten im Vereinsdesign** (Klasse `xv` statt `xm`, 1.12.–6.1.): Schnee und Lichterkette im Kopf, Strichschrift golden, Weihnachtslogo, Gruß und Adventskalender flach im Vereinsstil, Schlitten, Plakette „Letztes Spiel“. `xmOn()` bündelt xm/xv; ein MutationObserver setzt im Verein-Design xm→xv und entfernt hw (auch für die Lesbarkeitsprüfung).
 - Eintrag in „Neu in der App“ (Version 1.76.0.317).
-- Nicht enthalten: neue App-Icons (liegen in img/icons-2027, werden von „Live gehen“ nicht übernommen), Helferdienste (bleiben Test).
+- Nicht enthalten: neue App-Icons (G mit Strichschrift seit 2.2.4; liegen in img/icons-2027, werden von „Live gehen“ nicht übernommen), Helferdienste (bleiben Test).
 
 ## Version 1.75.2
 
