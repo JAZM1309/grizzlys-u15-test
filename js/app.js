@@ -1152,6 +1152,22 @@ function ftBind(t,g){
 /* Kachel beim Aufklappen füllen und Auswertung laden */
 function ftActivate(card,g){const t=card.querySelector(".ftTile");if(!t)return;ftBind(t,g);const key=ftKey(g);
   if(window.ftLoad&&!(window.__ftLoaded||{})[key]){window.__ftLoaded=window.__ftLoaded||{};window.__ftLoaded[key]=1;window.ftLoad(key).then(()=>ftRefresh(key))}}
+/* 2.3.1: Beim anstehenden Spiel ein kleines Menü statt aller Kacheln untereinander */
+function g3Sections(g,past,res,lv,tiles,venue,acts){
+  const pair=tiles?`<div class="g3Pair">${tiles}</div>`:"", ft=ftTile(g), hp=hpTile(g), ab=abTile(g), gc=gcTile(g);
+  const flat=ft+hp+ab+gc+pair+venue+acts;
+  if(past||res||lv||g.cancelled)return flat;
+  const S=[["spiel","Spiel",pair+venue+acts],["tipp","Tipp",ft],["gegner","Gegner",gc],["abfahrt","Abfahrt",ab],["helfer","Helfer",hp]].filter(x=>x[2]);
+  if(S.length<2)return flat;
+  return `<div class="g3Tabs" role="tablist">${S.map((x,i)=>`<button type="button" role="tab" class="g3TabB${i?"":" on"}" data-g3tab="${x[0]}" aria-selected="${i?"false":"true"}">${x[1]}</button>`).join("")}</div>`+
+    S.map((x,i)=>`<div class="g3Panel" data-g3p="${x[0]}"${i?" hidden":""}>${x[2]}</div>`).join("");
+}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-g3tab]");if(!b)return;e.preventDefault();e.stopPropagation();
+  const pad=b.closest(".g3Pad");if(!pad)return;const k=b.dataset.g3tab;
+  pad.querySelectorAll("[data-g3tab]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-selected",on?"true":"false")});
+  pad.querySelectorAll("[data-g3p]").forEach(p=>{p.hidden=p.dataset.g3p!==k});
+  if(k==="gegner"){const card=b.closest(".card");if(card&&card.__g3g)try{gcActivate(card,card.__g3g)}catch(err){}}
+},true);
 function gameCardHtml(g,past,res,detail=false,label=""){
   const home=isHome(g), word=OUTW, d=dt(g), lv=liveFor(g);
   const logo=(name,cls)=>/grizzlys/i.test(name)?teamLogoHtml(name,cls):logoHtml(name,cls);
@@ -1171,11 +1187,11 @@ function gameCardHtml(g,past,res,detail=false,label=""){
   const btn=(c,icon,label)=>`<button class="g3Btn ${c}" type="button">${ic(icon)}${label}</button>`;
   const hasRep=!!(res&&!detail&&window.repFor&&window.repFor(g));
   const acts=`<div class="g3Acts">`+(past||g.cancelled?"":btn("cal","calplus","Termin")+btn("rem","bell","Erinnerung"))+(hasRep?btn("rep","file","Bericht"):"")+btn("share","share",res?"Ergebnis teilen":"Teilen")+`</div>`;
-  return `<div class="g3Top">${date}<div class="g3Main">${head}${match}</div></div><div class="g3Det"><div class="g3In"><div class="g3Pad">${thirds}${lv&&lv.goals&&lv.goals.length&&(!res||(Number(lv.hs)===res.hs&&Number(lv.as)===res.as))?liveGoalsHtml(g,lv):res&&!g.cancelled?g3ScorersTile(g,res):""}${ftTile(g)}${hpTile(g)}${abTile(g)}${tiles?`<div class="g3Pair">${tiles}</div>`:""}${venue}${acts}</div></div></div>`;
+  return `<div class="g3Top">${date}<div class="g3Main">${head}${match}</div></div><div class="g3Det"><div class="g3In"><div class="g3Pad">${thirds}${lv&&lv.goals&&lv.goals.length&&(!res||(Number(lv.hs)===res.hs&&Number(lv.as)===res.as))?liveGoalsHtml(g,lv):res&&!g.cancelled?g3ScorersTile(g,res):""}${g3Sections(g,past,res,lv,tiles,venue,acts)}</div></div></div>`;
 }
 function g3SetOpen(card,on){
   card.classList.toggle("open",on);
-  if(on){const g=card.__g3g;if(g)try{ftActivate(card,g)}catch(e){console.warn(e)}}
+  if(on){const g=card.__g3g;if(g)try{ftActivate(card,g)}catch(e){console.warn(e)}if(g)try{gcActivate(card,g)}catch(e){console.warn(e)}}
   const d=card.querySelector(".g3Det"); if(d)d.inert=!on;
   const tx=card.querySelector(".g3TogTxt"); if(tx)tx.textContent=on?"Weniger":"Details";
   if(card.getAttribute("role")==="button")card.setAttribute("aria-expanded",on?"true":"false");
@@ -2171,6 +2187,55 @@ function yearStats(y,grp){
   return {y,P,T,by,big,streak};
 }
 function yearReviewYear(d){d=d||new Date();return d.getMonth()===0?d.getFullYear()-1:d.getFullYear()}
+async function instaOpp(g){
+  const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
+  try{await Promise.all([document.fonts.load('100px "GrizzlyBrush"'),document.fonts.ready])}catch(e){}
+  const opp=gcOpp(g); if(!opp)throw new Error("Gegner nicht in der Tabelle");
+  const d=await gcLoad(g.team,opp), oppName=opponent(g);
+  const [rink,lg]=await Promise.all([instaImg(instaRinkSrc()),instaLogos(oppName)]);
+  const WIN="#5fd18f",LOSS="#ff8a80", dd=dt(g), f2=x=>String(x).padStart(2,"0");
+  const tag=dd.toLocaleDateString("de-DE",{weekday:"short"}).replace(".","")+" "+f2(dd.getDate())+"."+f2(dd.getMonth()+1)+".";
+  instaBg(c,W,H,rink); instaHead(c,W,tag,"Gegner","check");
+  instaFont(c,800,30);c.fillStyle=IC_.t2;c.textAlign="left";let sub=teamName(g.team)+" · "+(isHome(g)?"Heimspiel":"Auswärtsspiel")+" · "+g.time+" Uhr";c.fillText(sub,62,272);
+  const glass=(x,y,w,h,col)=>{instaRR(c,x,y,w,h,26);c.fillStyle="rgba(10,16,26,.55)";c.fill();c.lineWidth=2;c.strokeStyle=col||"rgba(255,255,255,.14)";c.stroke()};
+  const lbl=(t,x,y,col)=>{instaFont(c,800,22);instaSpace(c,3);c.fillStyle=col||IC_.t2;c.textAlign="left";c.textBaseline="alphabetic";c.fillText(t.toUpperCase(),x,y);instaSpace(c,0)};
+  /* Gegner-Kopf */
+  let y=306; const hh=136; glass(48,y,W-96,hh);
+  const lr=48; c.save();c.beginPath();c.arc(48+30+lr,y+hh/2,lr,0,Math.PI*2);c.fillStyle="rgba(20,28,40,.92)";c.fill();c.lineWidth=3;c.strokeStyle="rgba(255,255,255,.28)";c.stroke();c.clip();
+  if(lg&&lg.imgs.length)instaPair(c,lg,48+30+lr,y+hh/2,lr*1.45);c.restore();
+  const H2=(d.h2h||[]).slice(-2), h2w=H2.length?250:0, tx=48+30+2*lr+28, mw=W-48-30-tx-h2w; let nm=String(oppName), fs=48; instaFont(c,900,fs);while(c.measureText(nm).width>mw&&fs>28){fs--;instaFont(c,900,fs)}
+  c.fillStyle="#fff";c.textAlign="left";c.textBaseline="alphabetic";c.fillText(nm,tx,y+hh/2+4);
+  const row=standRow(g.team,oppName);instaFont(c,700,26);c.fillStyle=IC_.t2;c.fillText(row&&row.gp?`Platz ${row.r} · ${row.p} Punkte aus ${row.gp} Spielen`:`${d.games||0} Spiele ausgewertet`,tx,y+hh/2+42);
+  if(H2.length){const rx=W-48-30;instaFont(c,800,19);instaSpace(c,2);c.fillStyle=IC_.t2;c.textAlign="right";c.fillText("DIREKTVERGLEICH",rx,y+44);instaSpace(c,0);
+    H2.forEach((h,i)=>{const t=h.d.slice(8,10)+"."+h.d.slice(5,7)+".  "+h.gs+":"+h.os+(h.so?" n.P.":h.ot?" n.V.":"");instaFont(c,900,32,true);c.fillStyle=h.gs>h.os?WIN:LOSS;c.fillText(t,rx,y+84+i*36)});c.textAlign="left"}
+  y+=hh+16;
+  const n=d.games||0;
+  if(!n){glass(48,y,W-96,200);instaFont(c,800,34);c.fillStyle="#fff";c.fillText("Noch kein Spiel absolviert.",82,y+110)}
+  else{
+    const st=d.stats||n,pct=(a,b)=>b?Math.round(a/b*100)+" %":"–",fx=v=>(Math.round(v*10)/10).toFixed(1).replace(".",",");
+    const K=[[fx(d.gf/n),"Tore / Spiel"],[fx(d.ga/n),"Gegentore / Spiel"],[d.w+"–"+d.l,"Siege–Niederl."],[fx(d.pim/st),"Strafmin. / Spiel"],[pct(d.ppG,d.ppO),"Überzahl"],[pct(d.pkS,d.pkN),"Unterzahl"]];
+    const gap=14,tw=(W-96-2*gap)/3,th=108;
+    K.forEach(([v,l],i)=>{const x=48+(i%3)*(tw+gap),yy=y+Math.floor(i/3)*(th+gap);glass(x,yy,tw,th);
+      c.textAlign="center";c.save();c.shadowColor="rgba(0,0,0,.5)";c.shadowBlur=14;instaFont(c,900,56,true);c.fillStyle="#fff";c.fillText(String(v),x+tw/2,yy+62);c.restore();
+      instaFont(c,800,19);instaSpace(c,2);c.fillStyle=IC_.t2;c.fillText(l.toUpperCase(),x+tw/2,yy+92);instaSpace(c,0)});
+    y+=2*(th+gap)+4;
+    /* Form */
+    const F=d.form||[]; if(F.length){lbl("Form – letzte "+F.length+" Spiele",52,y+22);const fw=(W-96-(F.length-1)*12)/F.length;
+      F.forEach((x,i)=>{const fx0=48+i*(fw+12);instaRR(c,fx0,y+34,fw,54,14);c.fillStyle=x.w?"rgba(95,209,143,.9)":"rgba(255,138,128,.9)";c.fill();
+        instaFont(c,900,30,true);c.fillStyle="#0b1a12";c.textAlign="center";c.fillText((x.w?"S ":"N ")+x.gs+":"+x.os,fx0+fw/2,y+72)});y+=104}
+    /* Scorer + Bad Boys nebeneinander */
+    const colW=(W-96-20)/2, bottom=1236, ph=bottom-y;
+    const list=(x,title,arr,val,txt,col)=>{glass(x,y,colW,ph);lbl(title,x+26,y+44,col);
+      const rows=arr.slice(0,5),rh=Math.min(74,(ph-80)/5);
+      rows.forEach((r,i)=>{const yy=y+76+i*rh+rh/2;c.textBaseline="middle";instaFont(c,900,34,true);c.fillStyle="#fff";c.textAlign="left";c.fillText("#"+r.nr,x+26,yy);
+        instaFont(c,700,22);c.fillStyle=IC_.t2;c.fillText(txt(r),x+118,yy);instaFont(c,900,34,true);c.fillStyle=col;c.textAlign="right";c.fillText(val(r),x+colW-26,yy);c.textBaseline="alphabetic"});
+      if(!rows.length){instaFont(c,700,22);c.fillStyle=IC_.t2;c.textAlign="left";c.fillText("keine Einträge",x+26,y+100)}};
+    list(48,"Beste Scorer",d.scorers||[],r=>String(r.g+r.a),r=>r.g+" Tore · "+r.a+" Vorl.",WIN);
+    list(48+colW+20,"Bad Boys",d.bad||[],r=>r.pim+"'",r=>r.pen+(r.pen===1?" Strafe":" Strafen"),LOSS);
+  }
+  instaFoot(c,W,"Quelle: EHV · nur Rückennummern");
+  return cv;
+}
 async function instaYear(y,grp){
   /* 2.2.2: Neu im Stil der Wochenend-Bilder (Glas-Kacheln, Siege grün) und mit allen Mannschaften (U13, U15 A, U15 B) */
   const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
@@ -2227,8 +2292,8 @@ async function instaOpen(g,type,pub=false){
   const body=m.querySelector("#instaBody"),hint=m.querySelector("#instaHint"),bS=m.querySelector("#instaShare"),bD=m.querySelector("#instaSave");
   /* 1.9.1.137: Kurzfassung des Spielberichts als Text zum Ergebnisbild */
   const capBox=m.querySelector("#instaCap"),capOn=m.querySelector("#instaCapOn"),capTx=m.querySelector("#instaCapTx"),bC=m.querySelector("#instaCopy");
-  const special=type==="table"||type==="year"||type==="weekend";
-  m.querySelector("#instaTitle").textContent=type==="table"?"Tabelle als Bild":type==="year"?"Jahresrückblick"+(g&&g.grp?" "+g.grp:""):type==="weekend"?(g&&g.res?"Wochenend-Ergebnisse als Bild":"Wochenende als Bild"):"Social-Media-Bild";
+  const special=type==="table"||type==="year"||type==="weekend"||type==="opp";
+  m.querySelector("#instaTitle").textContent=type==="opp"?"Gegnercheck":type==="table"?"Tabelle als Bild":type==="year"?"Jahresrückblick"+(g&&g.grp?" "+g.grp:""):type==="weekend"?(g&&g.res?"Wochenend-Ergebnisse als Bild":"Wochenende als Bild"):"Social-Media-Bild";
   const cap=type==="result"?instaCaption(g,pub):"";
   capBox.hidden=!cap; bC.hidden=!cap; capTx.value=cap; capOn.checked=!!cap;
   capOn.onchange=()=>{capTx.disabled=!capOn.checked};capTx.disabled=false;
@@ -2237,15 +2302,15 @@ async function instaOpen(g,type,pub=false){
   bC.onclick=async()=>{if(await copyCap()){bC.textContent="✓ Kopiert";setTimeout(()=>bC.textContent="Text kopieren",1800)}else{capTx.focus();capTx.select()}};
   body.textContent="Bild wird erstellt …";hint.textContent="";bS.disabled=bD.disabled=true;m.hidden=false;m.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
   try{
-    const cv=type==="table"?await instaTable(g.team):type==="year"?await instaYear(g.year,g.grp):type==="weekend"?await instaWeekend(g):await instaDraw(g,type), blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+    const cv=type==="opp"?await instaOpp(g.game):type==="table"?await instaTable(g.team):type==="year"?await instaYear(g.year,g.grp):type==="weekend"?await instaWeekend(g):await instaDraw(g,type), blob=await new Promise(r=>cv.toBlob(r,"image/png"));
     if(!blob)throw new Error("Bild konnte nicht erzeugt werden");
-    const name=type==="weekend"?"young-grizzlys-wochenende-"+(g.res?"ergebnisse-":"")+g.list[0].date+".png":type==="table"?"grizzlys-u15"+g.team.toLowerCase()+"-tabelle-"+new Date().toISOString().slice(0,10)+".png":type==="year"?"young-grizzlys-"+String(g.grp||"alle").toLowerCase()+"-jahresrueckblick-"+g.year+".png":"grizzlys-u15"+g.team.toLowerCase()+"-"+g.date+"-"+(g.cancelled?(g.postponed?"verlegt":"abgesagt"):type==="result"?"ergebnis":type==="moved"?"verlegung":"ankuendigung")+".png", file=new File([blob],name,{type:"image/png"}), url=URL.createObjectURL(blob);
+    const name=type==="opp"?"young-grizzlys-gegnercheck-"+g.game.date+".png":type==="weekend"?"young-grizzlys-wochenende-"+(g.res?"ergebnisse-":"")+g.list[0].date+".png":type==="table"?"grizzlys-u15"+g.team.toLowerCase()+"-tabelle-"+new Date().toISOString().slice(0,10)+".png":type==="year"?"young-grizzlys-"+String(g.grp||"alle").toLowerCase()+"-jahresrueckblick-"+g.year+".png":"grizzlys-u15"+g.team.toLowerCase()+"-"+g.date+"-"+(g.cancelled?(g.postponed?"verlegt":"abgesagt"):type==="result"?"ergebnis":type==="moved"?"verlegung":"ankuendigung")+".png", file=new File([blob],name,{type:"image/png"}), url=URL.createObjectURL(blob);
     body.innerHTML="";const img=new Image();img.src=url;img.alt="Vorschau des Bildes";img.className="instaPreview";body.appendChild(img);
     const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
     bS.hidden=!canShare;bS.disabled=false;bD.disabled=false;
     bS.onclick=async()=>{const t=capText(), copied=await copyCap();
       if(t)hint.textContent=copied?"Text ist kopiert. Instagram übernimmt keinen Text – dort unter dem Bild einfach einfügen.":"Instagram übernimmt keinen Text – bitte vorher „Text kopieren“.";
-      const ttl="ESV Grizzlys "+(g.team?teamName(g.team):APP_CFG.age);
+      const ttl="ESV Grizzlys "+(g.team?teamName(g.team):g.game?teamName(g.game.team):APP_CFG.age);
       try{await navigator.share(t?{files:[file],title:ttl,text:t}:{files:[file],title:ttl})}catch(e){}};
     bD.onclick=()=>{const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()};
     if(special){hint.textContent="";return}
@@ -2359,6 +2424,7 @@ renderInstaDownloads(); setInterval(()=>{try{renderInstaDownloads()}catch(e){}},
 /* Nur Neuerungen, die für Nutzer sichtbar oder spürbar sind. Neueste Version oben. */
 const APP_NEWS=[
   {v:"2.2.0.342",d:"Dezember 2026",items:["Neues Intro beim Start: Der Grizzly steigt aus dem Wappen und brüllt."]},
+  {v:"2.3.0.347",d:"Dezember 2026",items:["Neu: Gegnercheck in den Spieldetails – Tabellenplatz, Tore, Strafminuten, Über- und Unterzahl, Form, beste Scorer, Bad Boys und Direktvergleich des nächsten Gegners, direkt aus den EHV-Spielberichten."]},
   {v:"2.1.9.340",d:"Dezember 2026",items:["Neu bei den Downloads: die Ergebnisse vom Wochenende als Bild – zum Teilen in Status und Gruppen. Das Bild füllt immer die ganze Seite, egal ob ein Spiel oder fünf."]},
   {v:"2.1.0.331",d:"Dezember 2026",items:["Neu: Abfahrt berechnen – im Menü „Mehr“ und bei Auswärtsspielen in den Spieldetails. Startadresse eingeben, auf Wunsch Zwischenstopps (Tanken, Oma und Opa abholen), und die App sagt dir, wann du losfahren musst. Treffzeit vor dem Bully ist einstellbar (normal 60 Minuten). Deine Adressen werden nicht gespeichert."]},
   {v:"2.0.0.324",d:"Dezember 2026",items:["Neues Design im Stil der Vereinswebsite – klar, in Vereinsblau, hell und dunkel.","Neue Navigation: unten Start, Spielplan, Gegner, Bilanz und „Mehr“ (Downloads, Neuigkeiten, Einstellungen, Info). Alle Seiten auch per Wischen erreichbar.","Neue Seite „Bilanz“ mit der Saisonbilanz jeder Mannschaft.","Kalender abonnieren (Downloads › Spielplan): Der Spielplan aktualisiert sich im Handykalender von selbst – mit Verlegungen und Ergebnissen.","Neues Intro – am Spieltag als Gameday-Intro mit den Spielen des Tages.","Spielgemeinschaften mit gemeinsamem Logo, QR-Code zum Teilen direkt unter Info.","Weihnachtszeit: Adventskalender mit 24 Türchen ab dem 1. Dezember."]},
@@ -4059,6 +4125,47 @@ const AB_GEO="https://photon.komoot.io/api/",AB_ROUTE=["https://routing.openstre
 let abGame=null,abStops=[];
 function abEligible(g){if(!g||isHome(g)||g.cancelled)return false;const t=dt(g)-Date.now();return t>-36e5&&!!rinkAddresses[g.stadium]}
 function abTreff(){try{const r=localStorage.getItem("grizzlysAbTreff");if(r===null||r==="")return 60;const v=Number(r);return v>=0&&v<=240?v:60}catch(e){return 60}}
+/* ===== 2.3.0: Gegnercheck – Kennzahlen des Gegners aus den EHV-Spielberichten (nur Rückennummern) ===== */
+const GC_URL="https://europe-west1-grizzlys-u15.cloudfunctions.net/opponent", GC_TTL=3*3600000;
+function gcOpp(g){const r=standRow(g.team,opponent(g));return r&&r.n?r.n:null}
+function gcEligible(g){return !g.cancelled&&dt(g).getTime()>Date.now()-2*3600000&&!!gcOpp(g)}
+function gcTile(g){if(!gcEligible(g))return "";const i=(window.ALL_GAMES||games).indexOf(g);
+  return `<button type="button" class="g3Tile gcOpen" data-gcopen="${i}"><span class="gcHead"><b>Gegnercheck</b><small>Zahlen, Scorer, Bad Boys als Bild</small></span><span class="hpGo">Ansehen ›</span></button>`}
+/* 2.3.2: Gegnercheck als Bild im Social-Media-Stil (Popup zum Ansehen, Teilen, Speichern) */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-gcopen]");if(!b)return;e.preventDefault();e.stopPropagation();const g=(window.ALL_GAMES||games)[Number(b.dataset.gcopen)];if(g)instaOpen({game:g},"opp")},true);
+const gcF=v=>(Math.round(v*10)/10).toFixed(1).replace(".",",");
+async function gcLoad(team,opp){
+  const k="grizzlysGc|"+team+"|"+opp;let c=null;try{c=JSON.parse(localStorage.getItem(k)||"null")}catch(e){}
+  if(c&&c.at&&Date.now()-c.at<GC_TTL)return c.d;
+  try{const r=await fetch(GC_URL+"?team="+encodeURIComponent(team)+"&opp="+encodeURIComponent(opp),{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);
+    const d=await r.json();try{localStorage.setItem(k,JSON.stringify({at:Date.now(),d}))}catch(e){}return d}
+  catch(e){if(c)return c.d;throw e}
+}
+function gcHtml(g,d){
+  const row=standRow(g.team,opponent(g)), n=d.games||0;
+  const head=row&&row.gp?`Platz ${row.r} · ${row.p} Punkte aus ${row.gp} ${row.gp===1?"Spiel":"Spielen"}`:n+" Spiele ausgewertet";
+  if(!n)return `<div class="gcHead"><b>Gegnercheck</b><small>${esc(shortTeam(opponent(g)))} hat noch kein Spiel absolviert.</small></div>`;
+  const st=d.stats||n, pct=(a,b)=>b?Math.round(a/b*100)+" %":"–";
+  const K=[[gcF(d.gf/n),"Tore / Spiel"],[gcF(d.ga/n),"Gegentore / Spiel"],[d.w+"–"+d.l,"Siege–Niederl."],[gcF(d.pim/st),"Strafmin. / Spiel"],[pct(d.ppG,d.ppO),"Überzahl"],[pct(d.pkS,d.pkN),"Unterzahl"]];
+  const ds=x=>x.d?x.d.slice(8,10)+"."+x.d.slice(5,7)+".":"";
+  const form=(d.form||[]).map(x=>`<i class="${x.w?"w":"l"}" title="${esc(ds(x)+" "+(x.home?"gegen ":"bei ")+(x.vs||"")+" "+x.gs+":"+x.os)}">${x.w?"S":"N"}</i>`).join("");
+  const sc=(d.scorers||[]).map(x=>`<tr><td class="gcNr">#${esc(x.nr)}</td><td>${x.g} ${x.g===1?"Tor":"Tore"} · ${x.a} ${x.a===1?"Vorlage":"Vorlagen"}</td><td class="gcV">${x.g+x.a}</td></tr>`).join("");
+  const bb=(d.bad||[]).map(x=>`<tr><td class="gcNr">#${esc(x.nr)}</td><td>${x.pen} ${x.pen===1?"Strafe":"Strafen"}</td><td class="gcV">${x.pim}<small> Min.</small></td></tr>`).join("");
+  const hh=(d.h2h||[]).map(x=>{const win=x.gs>x.os;return `<div class="gcH2h"><span>${ds(x)} · ${x.home?"Heim":"Auswärts"}</span><b>${x.gs}:${x.os}${x.so?" n.P.":x.ot?" n.V.":""}</b><span class="${win?"gcWin":""}">${win?"Sieg":"Niederlage"}</span></div>`}).join("");
+  return `<div class="gcHead"><b>Gegnercheck</b><small>${esc(head)}</small></div>
+  <div class="gcGrid">${K.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("")}</div>
+  ${form?`<div class="gcSub">Form – letzte ${(d.form||[]).length} Spiele</div><div class="gcForm">${form}</div>`:""}
+  ${sc?`<div class="gcSub">Beste Scorer</div><table class="gcTab">${sc}</table>`:""}
+  ${bb?`<div class="gcSub">Bad Boys</div><table class="gcTab">${bb}</table>`:""}
+  ${hh?`<div class="gcSub">Direktvergleich diese Saison</div>${hh}`:""}
+  <div class="gcNote">Quelle: EHV-Spielberichte (${n} ${n===1?"Spiel":"Spiele"}) · nur Rückennummern</div>`;
+}
+async function gcActivate(card,g){
+  const box=card.querySelector(".gcBox");/* 2.3.2: nur noch für alte Kachel */ if(!box||box.dataset.done)return; const opp=gcOpp(g); if(!opp)return;
+  box.dataset.done="1"; const sm=box.querySelector(".gcHead small"); if(sm)sm.textContent="wird geladen …";
+  try{const d=await gcLoad(g.team,opp);box.innerHTML=gcHtml(g,d)}
+  catch(e){box.dataset.done="";if(sm)sm.textContent="Gerade nicht abrufbar – später noch einmal öffnen."}
+}
 function abTile(g){if(!abEligible(g))return "";const i=(window.ALL_GAMES||games).indexOf(g);
   return `<button type="button" class="g3Tile abTile" data-ab="${i}"><span class="abTxt"><b>Abfahrt berechnen</b><small>Treffen ${abTreff()} Min. vor dem Bully · mit eigener Startadresse</small></span><span class="hpGo">Rechnen ›</span></button>`}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ab]");if(!b)return;e.preventDefault();e.stopPropagation();const g=(window.ALL_GAMES||games)[Number(b.dataset.ab)];if(g)abOpen(g)},true);

@@ -485,7 +485,7 @@ async function submitBugReport(){
       area,
       description,
       contact,
-      appVersion:"2.2.4.346",
+      appVersion:"2.3.3.350",
       platform:detectPlatform(),
       userAgent:navigator.userAgent||"",
       pushRegistered:getPushRegistrationStatus(),

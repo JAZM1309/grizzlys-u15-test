@@ -50,6 +50,10 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.3.3.350 | – (nur Test) | 19.12.2026 | Intro startet sofort mit dem Video |
+| 2.3.2.349 | – (nur Test) | 19.12.2026 | Gegnercheck als Bild |
+| 2.3.1.348 | – (nur Test) | 19.12.2026 | Menü in den Spieldetails beim anstehenden Spiel |
+| 2.3.0.347 | – (nur Test) | 19.12.2026 | Gegnercheck in den Spieldetails |
 | 2.2.4.346 | – (nur Test) | 18.12.2026 | Neues App-Icon: G mit Strichschrift |
 | 2.2.3.345 | – (nur Test) | 18.12.2026 | Jahresrückblick je Jugend (U15 und U13) |
 | 2.2.2.344 | – (nur Test) | 18.12.2026 | Jahresrückblick neu gestaltet, mit U13 |
@@ -210,6 +214,22 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
 
+## Version 2.3.3
+
+Intro-Video startet sofort beim Öffnen (nicht erst nach dem Laden des App-Codes), ruhiger Anfang gekürzt (intro/baer-intro-2.mp4, 2,5 s); Texte erscheinen früher
+
+## Version 2.3.2
+
+Gegnercheck öffnet sich als Bild im Social-Media-Stil (Popup mit Teilen/Speichern); Direktvergleich im Kopf, Scorer und Bad Boys nebeneinander
+
+## Version 2.3.1
+
+Spieldetails eines anstehenden Spiels: Statt alle Kacheln untereinander zu zeigen, gibt es ein kleines Menü mit den Reitern Spiel (Tabellenplätze, Ort/Route, Termin/Erinnerung/Teilen), Tipp (Fan-Tipp), Gegner (Gegnercheck), Abfahrt (nur Auswärtsspiele) und Helfer (wenn Helferdienste aktiv). Gezeigt werden nur Reiter mit Inhalt; bei nur einem Bereich bleibt alles wie bisher. Vergangene, laufende und abgesagte Spiele bleiben unverändert.
+
+## Version 2.3.0
+
+Neu: Gegnercheck in den Spieldetails jedes anstehenden Spiels (wird beim Aufklappen geladen). Neue Cloud Function „opponent“ (functions/opponent.js) wertet die EHV-Spielberichte aller beendeten Spiele des Gegners aus: Tore/Gegentore pro Spiel, Siege–Niederlagen, Strafminuten pro Spiel, Überzahl- und Unterzahlquote, Form der letzten 5 Spiele, Top 5 Scorer und Top 5 Bad Boys (nur Rückennummern), Direktvergleich der Saison. Spielberichte höchstens alle 12 h, Ergebnis je Gegner höchstens alle 3 h neu; in der App 3 h zwischengespeichert. Tabellenplatz aus dem bestehenden Tabellendienst. Function opponent neu – Deploy nötig.
+
 ## Version 2.2.4
 
 Neues App-Icon (Variante A): auf Vereinsblau ein großes weißes G aus „GRIZZLYS“, das rechts über den Rand läuft, dahinter das G als dicke weiße Strichschrift, links senkrecht „YOUNG“. In der Test-App mit orangem TEST-Balken (icon-192/512/maskable), ohne Balken in img/icons-2027 und als app-icons-live.zip für das Live-Repo (Icons werden von „Live gehen“ nicht übernommen und müssen dort von Hand ersetzt werden). Benachrichtigungs-Icons bleiben unverändert.
@@ -228,7 +248,7 @@ Spruch des Tages: Bis zum letzten Spiel am 20.03.2027 wiederholt sich kein Spruc
 
 ## Version 2.2.0
 
-Das Start-Intro zeigt statt des Logos die Animation „Bär steigt aus dem Wappen und brüllt“ (intro/baer-intro.mp4, 3 s, 140 KB, stumm, aus dem GIF umgewandelt). Hintergrund im Ton des Videos, Strichschrift darüber, Schriftzüge danach; Gameday-Variante wie gehabt. Bei „Bewegung reduzieren“ oder wenn das Video nicht lädt (z. B. offline) bleibt das bisherige Logo. Der Service Worker lässt .mp4 direkt vom Browser laden.
+Das Start-Intro zeigt statt des Logos die Animation „Bär steigt aus dem Wappen und brüllt“ (intro/baer-intro-2.mp4, seit 2.3.3 2,5 s, 120 KB, stumm, aus dem GIF umgewandelt). Hintergrund im Ton des Videos, Strichschrift darüber, Schriftzüge danach; Gameday-Variante wie gehabt. Bei „Bewegung reduzieren“ oder wenn das Video nicht lädt (z. B. offline) bleibt das bisherige Logo. Der Service Worker lässt .mp4 direkt vom Browser laden.
 
 ## Version 2.1.9
 

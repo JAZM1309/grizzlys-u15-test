@@ -227,6 +227,8 @@ exports.helperReminder = require("./helpers").helperReminder;
 exports.calendarFeed = require("./calendar").calendarFeed;
 // 1.72.3: Saisonwechsel – neuen Spielplan beim EHV abrufen (nur Admin, nur lesen)
 exports.seasonImport = require("./season").seasonImport;
+// 2.3.0: Gegnercheck (Kennzahlen des Gegners aus den EHV-Spielberichten, nur Rückennummern)
+exports.opponent = require("./opponent").opponent;
 
 // 1.44.0: Ein-Tipp-Feedback (👍/👎) und Wunschliste – anonyme Zähler
 const feedbackVotes = require("./feedback-votes");

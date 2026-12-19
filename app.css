@@ -3623,6 +3623,40 @@ html.xv.xv .xmGreet::before,html.xv.xv .xmAdv::before,html.xv.xv .xmQHead::befor
 @keyframes viVidIn{to{opacity:1}}
 #vIntro.viHasVid .viLogo,#vIntro.viHasVid .viLine{display:none}
 #vIntro.viHasVid .viGhost{top:calc(50% - min(132vw,640px) * .36 - .75em);color:#030708}
-#vIntro.viHasVid .viKick{animation-delay:2.45s}
-#vIntro.viHasVid .viTitle{animation-delay:2.55s}
-#vIntro.viHasVid .viGames{animation-delay:2.8s}
+#vIntro.viHasVid .viKick{animation-delay:1.85s}
+#vIntro.viHasVid .viTitle{animation-delay:1.95s}
+#vIntro.viHasVid .viGames{animation-delay:2.2s}
+
+/* 2.3.0: Gegnercheck */
+.gcBox{display:grid;gap:8px;text-align:left}
+.gcHead{display:grid;gap:2px}.gcHead b{font-family:var(--vCond,inherit);font-size:17px;letter-spacing:.04em;text-transform:uppercase;color:var(--vAcc,#0A7FE0)}
+.gcHead small,.gcNote{font-size:12px;color:var(--muted)}
+.gcGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.gcGrid div{background:rgba(16,32,51,.05);border-radius:10px;padding:7px 4px;text-align:center;display:grid;gap:1px}
+html.dark .gcGrid div{background:rgba(255,255,255,.07)}
+.gcGrid b{font-family:var(--vCond,inherit);font-size:21px;line-height:1.1}.gcGrid span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.gcSub{font-family:var(--vCond,inherit);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.gcForm{display:flex;gap:5px}.gcForm i{flex:1;font-style:normal;text-align:center;font-weight:800;font-size:13px;padding:4px 0;border-radius:7px;color:#fff}
+.gcForm i.w{background:#2f9e5b}.gcForm i.l{background:#d64545}
+.gcTab{width:100%;border-collapse:collapse;font-size:13.5px}.gcTab td{padding:5px 3px;border-top:1px solid rgba(127,140,155,.25)}
+.gcNr{font-family:var(--vCond,inherit);font-size:16px;font-weight:800;width:44px}.gcV{text-align:right;font-family:var(--vCond,inherit);font-size:16px;font-weight:800;white-space:nowrap}.gcV small{font-size:11px;font-weight:400;color:var(--muted)}
+.gcH2h{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(16,32,51,.05);border-radius:10px;padding:6px 10px;font-size:13px}
+html.dark .gcH2h{background:rgba(255,255,255,.07)}.gcH2h b{font-family:var(--vCond,inherit);font-size:16px}.gcH2h .gcWin{color:#2f9e5b;font-weight:700}
+.gcBox .gcV small{display:inline!important;text-transform:none!important;margin:0!important}.gcBox .gcHead small{display:block}
+
+/* 2.3.1: Menü in den Spieldetails (anstehendes Spiel) */
+.g3Tabs{display:flex;gap:4px;padding:3px;border-radius:12px;background:rgba(16,32,51,.06);overflow-x:auto;scrollbar-width:none}
+.g3Tabs::-webkit-scrollbar{display:none}
+html.dark .g3Tabs{background:rgba(255,255,255,.07)}
+.g3TabB{flex:1 1 auto;border:0;background:none;padding:8px 10px;border-radius:9px;font:inherit;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
+.g3TabB.on{background:var(--vAcc,#0A7FE0);color:#fff}
+.g3Panel{display:grid;gap:8px}.g3Panel[hidden]{display:none}
+html.dv .g3Tabs{border-radius:0}html.dv .g3TabB{border-radius:0;font-family:var(--vCond,inherit);font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+
+/* 2.3.2: Gegnercheck-Kachel öffnet das Bild */
+.gcOpen{display:flex;align-items:center;gap:10px;text-align:left;width:100%;border:0;font:inherit;color:inherit;cursor:pointer}
+.gcOpen .gcHead{flex:1;min-width:0}
+
+/* 2.3.3: Intro-Video läuft schon während des Wartens auf den App-Code */
+#vIntro.viWait.viHasVid .viVid{animation-play-state:running!important}
+#vIntro.viHasVid .viVid{animation:viVidIn .15s forwards}

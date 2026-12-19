@@ -8,6 +8,10 @@ Die Stände von 1.9.1.66 bis 1.9.1.140 hießen ursprünglich alle „1.9.1“ un
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.3.3.350 | – (nur Test) | 19.12.2026 | Intro startet sofort mit dem Video |
+| 2.3.2.349 | – (nur Test) | 19.12.2026 | Gegnercheck als Bild |
+| 2.3.1.348 | – (nur Test) | 19.12.2026 | Menü in den Spieldetails beim anstehenden Spiel |
+| 2.3.0.347 | – (nur Test) | 19.12.2026 | Gegnercheck in den Spieldetails |
 | 2.2.4.346 | – (nur Test) | 18.12.2026 | Neues App-Icon: G mit Strichschrift |
 | 2.2.3.345 | – (nur Test) | 18.12.2026 | Jahresrückblick je Jugend (U15 und U13) |
 | 2.2.2.344 | – (nur Test) | 18.12.2026 | Jahresrückblick neu gestaltet, mit U13 |
