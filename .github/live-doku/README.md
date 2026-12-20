@@ -50,6 +50,7 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.3.4.351 | – (nur Test) | 20.12.2026 | Hintergrund Schriftzug |
 | 2.3.3.350 | – (nur Test) | 19.12.2026 | Intro startet sofort mit dem Video |
 | 2.3.2.349 | – (nur Test) | 19.12.2026 | Gegnercheck als Bild |
 | 2.3.1.348 | – (nur Test) | 19.12.2026 | Menü in den Spieldetails beim anstehenden Spiel |
@@ -213,6 +214,10 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 2.3.4
+
+Neues Hintergrundbild-Motiv „Schriftzug“: GRIZZLYS dreifach in Strichschrift, überlappend, unten mit Farbverlauf nach oben; dunkel und hell
 
 ## Version 2.3.3
 

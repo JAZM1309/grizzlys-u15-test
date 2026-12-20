@@ -2423,6 +2423,7 @@ renderInstaDownloads(); setInterval(()=>{try{renderInstaDownloads()}catch(e){}},
 /* ===== v66: News-Bereich – Hinweise, Spieländerungen, Neues in der App ===== */
 /* Nur Neuerungen, die für Nutzer sichtbar oder spürbar sind. Neueste Version oben. */
 const APP_NEWS=[
+  {v:"2.3.4.351",d:"Dezember 2026",items:["Neues Hintergrundbild unter Downloads → Hintergründe: der Schriftzug GRIZZLYS dreifach in Strichschrift, dunkel oder hell."]},
   {v:"2.2.0.342",d:"Dezember 2026",items:["Neues Intro beim Start: Der Grizzly steigt aus dem Wappen und brüllt."]},
   {v:"2.3.0.347",d:"Dezember 2026",items:["Neu: Gegnercheck in den Spieldetails – Tabellenplatz, Tore, Strafminuten, Über- und Unterzahl, Form, beste Scorer, Bad Boys und Direktvergleich des nächsten Gegners, direkt aus den EHV-Spielberichten."]},
   {v:"2.1.9.340",d:"Dezember 2026",items:["Neu bei den Downloads: die Ergebnisse vom Wochenende als Bild – zum Teilen in Status und Gruppen. Das Bild füllt immer die ganze Seite, egal ob ein Spiel oder fünf."]},
@@ -3731,9 +3732,28 @@ async function wpAdvent(c,W,H,o){
   instaFont(c,0,120*u,true);c.textAlign="center";c.save();c.shadowColor=LT?"rgba(255,255,255,.8)":"rgba(0,0,0,.55)";c.shadowBlur=20*u;icGhost(c,"Weihnachten",W/2,H*.5+lh/2+250*u,250*u,"center",LT);c.fillStyle=LT?IC_.navy:"#fff";wpFitFont(c,IC_.up("Weihnachten"),W-120*u);c.fillText(IC_.up("Frohe"),W/2,H*.5+lh/2+130*u);c.fillStyle=IC_.acc;c.fillText(IC_.up("Weihnachten"),W/2,H*.5+lh/2+250*u);c.restore();
   instaFont(c,800,30*u);instaSpace(c,10*u);c.fillStyle=LT?IC_.navyA(.7):IC_.t2a(.9);c.fillText("YOUNG GRIZZLYS",W/2+5*u,H*.5+lh/2+320*u);instaSpace(c,0)}
 
+/* 2.3.4: Strichschrift „GRIZZLYS“ dreifach, überlappend, unten – nach oben ausgeblendet */
+async function wpSchrift(c,W,H,o){
+  const LT=o.tone==="light",F='"BarlowC","Barlow Condensed",'+INSTA_COND;try{await document.fonts.load('800 100px "BarlowC"')}catch(e){}
+  let g=c.createLinearGradient(0,0,0,H);
+  if(LT){g.addColorStop(0,"#ffffff");g.addColorStop(1,"#e9f1fa")}else{g.addColorStop(0,"#04080d");g.addColorStop(.55,"#08121e");g.addColorStop(1,"#0b2340")}
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  if(!LT){const r=c.createRadialGradient(W*.5,H*.86,0,W*.5,H*.86,W*.9);r.addColorStop(0,"rgba(10,127,224,.35)");r.addColorStop(1,"rgba(10,127,224,0)");c.fillStyle=r;c.fillRect(0,0,W,H)}
+  const L=document.createElement("canvas");L.width=W;L.height=H;const l=L.getContext("2d"),T="GRIZZLYS";
+  let size=400;l.font="800 "+size+"px "+F;size=Math.min(size*(W*1.18)/l.measureText(T).width,H*.21);l.font="800 "+size+"px "+F;
+  const lw=size/38,step=size*.62,y0=H-size*.20-(W<H?H*.04:0),xs=W>H?[W*.04,W*.12,W*.08]:[-W*.10,-W*.02,-W*.06],col=LT?"#0A7FE0":"#ffffff";
+  l.lineJoin="round";l.textBaseline="alphabetic";
+  for(let i=0;i<3;i++){const yy=y0-(2-i)*step,xx=xs[i],t=document.createElement("canvas");t.width=W;t.height=H;const k=t.getContext("2d");
+    k.font=l.font;k.lineJoin="round";k.lineWidth=lw*2;k.strokeStyle=col;k.strokeText(T,xx,yy);k.globalCompositeOperation="destination-out";k.fillText(T,xx,yy);
+    l.globalCompositeOperation="destination-out";l.fillText(T,xx,yy);l.lineWidth=lw*2;l.strokeText(T,xx,yy);l.globalCompositeOperation="source-over";l.drawImage(t,0,0)}
+  const top=y0-2*step-size*.8;l.globalCompositeOperation="destination-in";const m=l.createLinearGradient(0,top,0,H);
+  m.addColorStop(0,"rgba(0,0,0,0)");m.addColorStop(.45,"rgba(0,0,0,.35)");m.addColorStop(1,"rgba(0,0,0,1)");l.fillStyle=m;l.fillRect(0,0,W,H);
+  c.drawImage(L,0,0)}
+
 /* --- Liste und Fenster --- */
 const WP_MOTIFS=[
   {k:"design",t:"Vereinsdesign",s:"Logo in vier Stilen",fn:wpDesign},
+  {k:"schrift",t:"Schriftzug",s:"GRIZZLYS in Strichschrift",fn:wpSchrift},
   {k:"trikot",t:"Trikot mit Nummer",s:"deine Rückennummer, ohne Namen",fn:wpTrikot},
   {k:"next",t:"Nächstes Spiel",s:"für den Sperrbildschirm",fn:wpNext,live:true},
   {k:"month",t:"Spiele des Monats",s:"die nächsten Spiele als Liste",fn:wpMonth,live:true},

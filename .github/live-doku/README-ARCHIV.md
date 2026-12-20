@@ -8,6 +8,7 @@ Die Stände von 1.9.1.66 bis 1.9.1.140 hießen ursprünglich alle „1.9.1“ un
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.3.4.351 | – (nur Test) | 20.12.2026 | Hintergrund Schriftzug |
 | 2.3.3.350 | – (nur Test) | 19.12.2026 | Intro startet sofort mit dem Video |
 | 2.3.2.349 | – (nur Test) | 19.12.2026 | Gegnercheck als Bild |
 | 2.3.1.348 | – (nur Test) | 19.12.2026 | Menü in den Spieldetails beim anstehenden Spiel |
