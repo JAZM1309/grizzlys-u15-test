@@ -64,7 +64,7 @@ async function todaysGames(db, now) {
 
   const all = await sync.loadAppGames();
   const games = all
-    .filter(g => g.date === today && !g.cancelled)
+    .filter(g => g.date === today && !g.cancelled && !g.fun) // 2.3.5: Spaßspiele ohne Live-Ticker
     .map(g => ({ id: sync.resultKey(g), team: g.team, date: g.date, time: g.time, home: g.home, away: g.away }));
   await ref.set({ date: today, games, loadedAt: ts() });
   return games;

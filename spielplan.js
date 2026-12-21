@@ -22,6 +22,7 @@ window.SPIELPLAN=[
 {"team":"A","day":"Samstag","date":"2026-12-12","time":"08:00","home":"Herforder EV","away":"SpG ESV Grizzlys Bergkamen / ESC Rheine Young Cats","stadium":"Herford"},
 {"team":"B","day":"Samstag","date":"2026-12-12","time":"20:30","home":"Grefrather EC","away":"ESV Grizzlys Bergkamen 1b","stadium":"Grefeath"},
 {"team":"A","day":"Samstag","date":"2026-12-19","time":"12:30","home":"Dinslakener Kobras","away":"SpG ESV Grizzlys Bergkamen / ESC Rheine Young Cats","stadium":"Dinslaken"},
+{"team":"A","day":"Montag","date":"2026-12-21","time":"18:10","home":"SpG ESV Grizzlys Bergkamen / ESC Rheine Young Cats","away":"Eltern & Trainer","stadium":"Bergkamen","fun":true},
 {"team":"B","day":"Samstag","date":"2027-01-09","time":"10:30","home":"ESV Grizzlys Bergkamen 1b","away":"Grefrather EC","stadium":"Bergkamen"},
 {"team":"A","day":"Sonntag","date":"2027-01-10","time":"10:00","home":"EHC Essen Ruhr","away":"SpG ESV Grizzlys Bergkamen / ESC Rheine Young Cats","stadium":"Essen"},
 {"team":"A","day":"Samstag","date":"2027-01-16","time":"13:30","home":"Eisadler Dortmund","away":"SpG ESV Grizzlys Bergkamen / ESC Rheine Young Cats","stadium":"Dortmund"},

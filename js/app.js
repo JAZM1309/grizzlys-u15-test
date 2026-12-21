@@ -25,7 +25,7 @@ const grizzlysLogo="logo.png";
 /* Gegner-Logos liegen als Dateien im Ordner "logos/" der App. logoUrls (oben) ist nur noch die Reserve,
    falls eine Datei im Ordner fehlt. */
 window.resultsLoading=true; setTimeout(()=>{if(window.resultsLoading){window.resultsLoading=false;window.applyResults&&window.applyResults()}},8000); /* 1.40.0: Platzhalter, solange die Ergebnisse laden */
-const LOGO_FILES={"Dinslakener Kobras":"dinslakener-kobras.png","ESC Darmstadt":"esc-darmstadt.png","ESC Rheine Young Cats":"esc-rheine-young-cats.png","EHC Gelsenkirchen":"ehc-gelsenkirchen.png","Herner EV":"herner-ev.png","Neusser EV":"neusser-ev.png","GSC Moers":"gsc-moers.png","TSVE Bielefeld":"tsve-bielefeld.png","EHC Neuwied":"ehc-neuwied.png","Eisadler Dortmund":"eisadler-dortmund.png","TuS Wiehl":"tus-wiehl.png","EC Bergisch Land":"ec-bergisch-land.png","EV Duisburg":"ev-duisburg.png","Ratinger Ice Aliens":"ratinger-ice-aliens.png","Lippe Hockey Hamm":"lippe-hockey-hamm.png","Herforder EV":"herforder-ev.png","Grefrather EC":"grefrather-ec.png","Aachener EC":"aachener-ec.png","Soester EG":"soester-eg.png","EHC Essen Ruhr":"ehc-essen-ruhr.webp","EHC Troisdorf":"ehc-troisdorf.png"};
+const LOGO_FILES={"Eltern & Trainer":"eltern-trainer.png","Dinslakener Kobras":"dinslakener-kobras.png","ESC Darmstadt":"esc-darmstadt.png","ESC Rheine Young Cats":"esc-rheine-young-cats.png","EHC Gelsenkirchen":"ehc-gelsenkirchen.png","Herner EV":"herner-ev.png","Neusser EV":"neusser-ev.png","GSC Moers":"gsc-moers.png","TSVE Bielefeld":"tsve-bielefeld.png","EHC Neuwied":"ehc-neuwied.png","Eisadler Dortmund":"eisadler-dortmund.png","TuS Wiehl":"tus-wiehl.png","EC Bergisch Land":"ec-bergisch-land.png","EV Duisburg":"ev-duisburg.png","Ratinger Ice Aliens":"ratinger-ice-aliens.png","Lippe Hockey Hamm":"lippe-hockey-hamm.png","Herforder EV":"herforder-ev.png","Grefrather EC":"grefrather-ec.png","Aachener EC":"aachener-ec.png","Soester EG":"soester-eg.png","EHC Essen Ruhr":"ehc-essen-ruhr.webp","EHC Troisdorf":"ehc-troisdorf.png"};
 function logoImgHtml(k,cls){
   const local=LOGO_FILES[k]?"logos/"+LOGO_FILES[k]:"", ext=logoUrls[k]||"";
   return `<img class="${cls}" src="${esc(local||ext)}" alt="${esc(k)}" loading="lazy"${local&&ext?` data-ext="${esc(ext)}"`:""} onerror="if(this.dataset.ext){this.src=this.dataset.ext;delete this.dataset.ext}else{window.logoFallback(this)}">`;
@@ -62,12 +62,15 @@ try{const c=JSON.parse(localStorage.getItem(STAND_STORE)||"{}");if(c&&typeof c==
 if(standings.v!==STAND_APPVER)standings.ts=0; // neue App-Version: gespeicherten Stand anzeigen, aber sofort neu holen
 function standNorm(s){return String(s||"").toLowerCase().replace(/[^a-z0-9äöüß]/g,"")}
 function standSig(s){const n=String(s||"");return logoKeys(n).sort().join("|")+(/grizzlys/i.test(n)?"|GRZ":"")+(/1b/i.test(n)?"#1b":"")}
+/* 2.3.5: Spaßspiel (z. B. Eltern & Trainer gegen die Kinder) – "fun":true im Spielplan; zählt in keiner Statistik */
+function funOpp(name){return /eltern|trainer/i.test(String(name||""))&&!/grizzlys/i.test(String(name||""))}
 function standRow(team,name){
   const rows=standings[team]&&standings[team].rows; if(!Array.isArray(rows))return null;
   const n=standNorm(name);
   return rows.find(r=>standNorm(r.n)===n)||(sig=>sig?rows.find(r=>standSig(r.n)===sig):null)(standSig(name))||null;
 }
 function standHtml(team,name,long=false){
+  if(funOpp(name))return '<small class="gzStand gzFun" title="Eltern & Trainer: bisher ungeschlagen"><b>★</b><span>bisher ungeschlagen</span></small>';
   const r=standRow(team,name); if(!r)return "";
   if(!r.gp) return '<small class="gzStand none" title="Tabelle: noch kein Spiel absolviert">noch kein Spiel</small>';
   const gd=Number(r.gd)||0, gdTxt=gd>0?"+"+gd:gd<0?"−"+Math.abs(gd):"±0";
@@ -92,6 +95,7 @@ function standClean(part){
 /* Form: die letzten (bis zu 5) Ligaspiele eines Teams als Punkte – grün Sieg, rot Niederlage,
    mit Rand = Entscheidung nach Verlängerung/Penaltyschießen */
 function standFormHtml(team,name){
+  if(funOpp(name))return '<span class="gzForm" title="Letzte Spiele: nur Siege" aria-label="Letzte Spiele: nur Siege">'+'<i class="w"></i>'.repeat(5)+'</span>';
   const r=standRow(team,name), games=standings[team]&&standings[team].games; if(!r||!Array.isArray(games))return "";
   const mine=games.filter(x=>x.h===r.n||x.a===r.n).sort((x,y)=>x.t-y.t).slice(-5); if(!mine.length)return "";
   const word=[]; const dots=mine.map(x=>{const home=x.h===r.n, won=home?x.hs>x.as:x.as>x.hs, extra=x.ot||x.so; word.push((won?"Sieg":"Niederlage")+(x.so?" n.P.":x.ot?" n.V.":"")); return '<i class="'+(won?"w":"l")+(extra?" x":"")+'"></i>'}).join("");
@@ -222,6 +226,7 @@ function logoKeys(name){
   if(n.includes("aachener")) keys.push("Aachener EC");
   if(n.includes("soester")) keys.push("Soester EG");
   if(n.includes("essen")) keys.push("EHC Essen Ruhr");
+  if(n.includes("eltern")&&n.includes("trainer")) keys.push("Eltern & Trainer"); /* 2.3.5 */
   return [...new Set(keys)];
 }
 function logoHtml(name, cls="opponentLogo"){
@@ -682,7 +687,7 @@ function renderTeamTiles(){
   const now=new Date();
   window.MY_TEAMS.forEach(team=>{
     const el=document.querySelector(".teamCard.team"+team); if(!el)return;
-    const all=games.filter(g=>g.team===team).sort((a,b)=>dt(a)-dt(b));
+    const all=games.filter(g=>g.team===team&&!g.fun).sort((a,b)=>dt(a)-dt(b));
     const played=all.filter(g=>dt(g)<now).length;
     const res=all.map(g=>({g,r:resInfo(g)})).filter(x=>x.r);
     const w=res.filter(x=>x.r.o==="w").length,d=res.filter(x=>x.r.o==="d").length,l=res.filter(x=>x.r.o==="l").length;
@@ -706,7 +711,7 @@ function sbPer(g){/* Drittel aus Grizzlys-Sicht [[für,gegen],…] – nur wenn 
   return x.p.slice(0,3).map(t=>{const [a,b]=String(t).split(":").map(Number);return h?[a,b]:[b,a]});
 }
 function seasonStats(team){
-  const all=games.filter(g=>g.team===team).sort((a,b)=>dt(a)-dt(b));
+  const all=games.filter(g=>g.team===team&&!g.fun).sort((a,b)=>dt(a)-dt(b));
   const P=all.map(g=>({g,r:resInfo(g)})).filter(x=>x.r&&!x.g.cancelled);
   const z=()=>({gp:0,w:0,d:0,l:0,gf:0,ga:0,so:0}), add=(o,x)=>{o.gp++;o[x.r.o]++;if(x.r.x==="so"||x.r.o==="d")o.so++;o.gf+=x.r.gs;o.ga+=x.r.os};
   const S={team,all,P,tot:z(),home:z(),away:z(),per:[[0,0],[0,0],[0,0]],perN:0,shut:0,big:null,worst:null,streak:null};
@@ -1068,6 +1073,7 @@ function standPeriodsData(g){
   return x;
 }
 function g3TeamTile(team,name){
+  if(funOpp(name))return `<div class="g3Tile"><small>${esc(shortTeam(name))}</small><div class="g3Pl"><b>★</b><span>bisher ungeschlagen</span></div>`+standFormHtml(team,name)+`</div>`;
   const r=standRow(team,name); if(!r)return "";
   const gd=Number(r.gd)||0, gdTxt=gd>0?"+"+gd:gd<0?"−"+Math.abs(gd):"±0";
   const title="Tabelle: Platz "+r.r+" · "+r.gp+" "+(r.gp===1?"Spiel":"Spiele")+" · "+r.p+" Punkte · Tordifferenz "+gdTxt;
@@ -2178,7 +2184,7 @@ async function instaTable(team){
 const YEAR_GRPS={U15:["A","B"],U13:["U13"]};
 function yearStats(y,grp){
   const TT=grp&&YEAR_GRPS[grp]?YEAR_GRPS[grp]:null;
-  const P=games.filter(g=>g.date.startsWith(String(y))&&!g.cancelled&&(!TT||TT.includes(g.team))).map(g=>({g,r:resInfo(g)})).filter(x=>x.r).sort((a,b)=>dt(a.g)-dt(b.g));
+  const P=games.filter(g=>g.date.startsWith(String(y))&&!g.cancelled&&!g.fun&&(!TT||TT.includes(g.team))).map(g=>({g,r:resInfo(g)})).filter(x=>x.r).sort((a,b)=>dt(a.g)-dt(b.g));
   const z=()=>({gp:0,w:0,l:0,so:0,gf:0,ga:0,hw:0,shut:0}),T=z(),by=Object.fromEntries(window.TEAM_KEYS.map(k=>[k,z()]));let big=null,streak={n:0,team:""};
   const run=Object.fromEntries(window.TEAM_KEYS.map(k=>[k,0]));
   P.forEach(x=>{[T,by[x.g.team]].forEach(o=>{o.gp++;if(x.r.o==="w"){o.w++;if(isHome(x.g))o.hw++}else o.l++;if(x.r.x==="so"||x.r.o==="d")o.so++;o.gf+=x.r.gs;o.ga+=x.r.os;if(x.r.os===0)o.shut++});
@@ -2825,9 +2831,10 @@ function xmOn(){const c=document.documentElement.classList;return c.contains("xm
 function xmSeasonYear(d){d=d||new Date();return d.getMonth()===0?d.getFullYear()-1:d.getFullYear()}
 /* Letztes Spiel einer Mannschaft im laufenden Kalenderjahr bekommt im Weihnachts-Design eine Plakette */
 function xmBadge(g){
+  if(g&&g.fun)return `<span class="xmBadge">⭐ Gegner bisher ungeschlagen</span>`;
   if(!xmOn())return "";
   const y=dt(g).getFullYear(); if(dt(g).getMonth()<10)return "";
-  const last=ALL_GAMES.filter(x=>x.team===g.team&&dt(x).getFullYear()===y).sort((a,b)=>dt(b)-dt(a))[0];
+  const last=ALL_GAMES.filter(x=>x.team===g.team&&!x.fun&&dt(x).getFullYear()===y).sort((a,b)=>dt(b)-dt(a))[0];
   return last===g?`<span class="xmBadge">🎄 Letztes Spiel ${y}</span>`:"";
 }
 const XM_RULES=[
@@ -2849,7 +2856,7 @@ const XM_RULES=[
  {q:"Wie viele Drittel hat ein Eishockeyspiel?",a:["3","2","4"],i:"Steht es danach gleich, folgt in der U15 direkt ein Penaltyschießen."}
 ];
 function xmPlayed(team){
-  return ALL_GAMES.filter(g=>g.team===team).map(g=>{const r=resInfo(g);if(!r)return null;const h=isHome(g);return {g,our:h?r.hs:r.as,their:h?r.as:r.hs,opp:h?g.away:g.home,o:r.o}}).filter(Boolean).sort((a,b)=>dt(a.g)-dt(b.g));
+  return ALL_GAMES.filter(g=>g.team===team&&!g.fun).map(g=>{const r=resInfo(g);if(!r)return null;const h=isHome(g);return {g,our:h?r.hs:r.as,their:h?r.as:r.hs,opp:h?g.away:g.home,o:r.o}}).filter(Boolean).sort((a,b)=>dt(a.g)-dt(b.g));
 }
 function xmNums(n,deltas){const out=[n];for(const d of deltas){const v=n+d;if(v>=0&&!out.includes(v))out.push(v);if(out.length===3)break}let k=1;while(out.length<3){if(!out.includes(n+k))out.push(n+k);k++}return out.map(String)}
 function xmOurName(team){const g=ALL_GAMES.find(x=>x.team===team);return g?(/grizzlys/i.test(g.home)?g.home:g.away):""}
@@ -3053,7 +3060,7 @@ renderNews();
 const MS_IC='<svg class="msIc" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>';
 let msCache={key:"",map:{}};
 function milestones(team){
-  const all=games.filter(g=>g.team===team&&!g.cancelled).sort((a,b)=>dt(a)-dt(b)), out=[];
+  const all=games.filter(g=>g.team===team&&!g.cancelled&&!g.fun).sort((a,b)=>dt(a)-dt(b)), out=[];
   const GOALS=[25,50,75,100,125,150,175,200,250,300], WINS=[5,10,15,20,25,30], ROW=[3,5,7,10,15];
   let gf=0,w=0,row=0,best=0;
   all.forEach(g=>{const r=resInfo(g); if(!r)return; const L=[], before=gf; gf+=r.gs;

@@ -187,7 +187,10 @@ exports.sendGameReminders = onSchedule(
       const baseKey = [game.team, game.home, game.away, game.stadium].map(normalizeGamePart).join("|");
       const occurrence = (occurrences.get(baseKey) || 0) + 1;
       occurrences.set(baseKey, occurrence);
-      if (!isReminderTime(game)) continue;
+      // 2.3.5: Spaßspiele (fun:true) – statt 24h vorher eine Ankündigung am selben Tag, bis 2 Stunden vor Beginn
+      const funDiff = game.fun ? berlinDate(game.date, game.time).getTime() - Date.now() : -1;
+      const funTime = game.fun && funDiff > 0 && funDiff <= 2 * 3600 * 1000;
+      if (game.fun ? !funTime : !isReminderTime(game)) continue;
       if (game.cancelled) { logger.info("Erinnerung übersprungen: Spiel abgesagt", { baseId: game._baseId }); continue; }
 
       const reminderId = gameIdentity(game, occurrence);
@@ -202,7 +205,9 @@ exports.sendGameReminders = onSchedule(
         if (!targets.length) { logger.info("Erinnerung: niemand angemeldet", { reminderId }); continue; }
 
         const title = "🏒 ESV Grizzlys " + teamAge(game.team);
-        let body = `Morgen: ${teamLabel(game.team)} – ${game.home} gegen ${game.away} um ${game.time} Uhr in ${game.stadium}.`;
+        let body = game.fun
+          ? `Heute um ${game.time} Uhr in ${game.stadium}: ${teamLabel(game.team)} gegen ${game.away} – die sind bisher ungeschlagen. Kommt vorbei!`
+          : `Morgen: ${teamLabel(game.team)} – ${game.home} gegen ${game.away} um ${game.time} Uhr in ${game.stadium}.`;
         // 1.43.0: Wetter am Spielort (weather.js), wenn eine frische Vorhersage da ist
         try {
           const ws = await db.collection("weather").doc(game.date + "_" + game.time.replace(/:/g, "") + "_" + game.team).get();

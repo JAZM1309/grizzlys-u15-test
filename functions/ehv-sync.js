@@ -141,7 +141,7 @@ async function runAutoResults() {
   // der EHV meldet ein Spiel manchmal schon als beendet, bevor das letzte Tor im Spielbericht steht.
   // Von Hand eingetragene Ergebnisse (ohne source) werden nie überschrieben.
   const fixFrom = daysBefore(today, RESULT_FIX_DAYS);
-  const pending = games.filter(g => { const r = results[resultKey(g)]; return g.date <= today && (!hasScore(r) || (r.source === "ehv" && g.date >= fixFrom)); });
+  const pending = games.filter(g => { if (g.fun) return false; const r = results[resultKey(g)]; return g.date <= today && (!hasScore(r) || (r.source === "ehv" && g.date >= fixFrom)); });
   if (!pending.length) return { pending: 0, written: 0 };
 
   const ehv = await loadEhvRows(new Set(pending.map(g => g.team)));
@@ -226,7 +226,7 @@ async function runScheduleCheck() {
     const rows = ehv[team];
     if (!rows) { unavailable.push(team); continue; }
     const used = new Set();
-    for (const g of games.filter(g => g.team === team)) {
+    for (const g of games.filter(g => g.team === team && !g.fun)) {
       const base = { id: g._baseId, team, home: g.home, away: g.away, app: { date: g.date, time: g.time, stadium: g.stadium } };
       const x = findEhvGame(g, rows);
       if (!x) { diffs.push({ ...base, ehv: null, what: ["missing"] }); continue; }
