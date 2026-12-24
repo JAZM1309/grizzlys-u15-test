@@ -50,6 +50,8 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.3.6.354 | – (nur Test) | 25.12.2026 | Adventskalender-Auswertung als Bild |
+| 2.3.5.353 | – (nur Test) | 21.12.2026 | Plakette Spaßspiel lesbar |
 | 2.3.5.352 | – (nur Test) | 21.12.2026 | Spaßspiel Eltern & Trainer |
 | 2.3.4.351 | – (nur Test) | 20.12.2026 | Hintergrund Schriftzug |
 | 2.3.3.350 | – (nur Test) | 19.12.2026 | Intro startet sofort mit dem Video |
@@ -215,6 +217,14 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 2.3.6
+
+Admin → Adventskalender: Knopf „Auswertung als Bild für alle“ – Instagram-Bild mit Teilnehmern, Antworten, Quote je Fragenart und je Türchen, härtester Frage mit richtiger Antwort; nur Summen, anonym
+
+## Version 2.3.5
+
+Plakette „Gegner bisher ungeschlagen“ mit festen Farben (dunkel/gold), in allen Designs lesbar
 
 ## Version 2.3.5
 

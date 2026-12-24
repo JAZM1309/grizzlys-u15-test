@@ -485,7 +485,7 @@ async function submitBugReport(){
       area,
       description,
       contact,
-      appVersion:"2.3.5.352",
+      appVersion:"2.3.6.354",
       platform:detectPlatform(),
       userAgent:navigator.userAgent||"",
       pushRegistered:getPushRegistrationStatus(),
@@ -824,12 +824,18 @@ async function loadAdventStats(){
   if(sum){ sum.textContent=n?advPct(all.ok,n)+" % richtig":"noch keine Antworten"; sum.className="admSum"; }
   if(!n){ box.innerHTML=note+'<div class="small">Für die Saison '+year+' gibt es noch keine Antworten. Der Adventskalender läuft vom 1. bis 24. Dezember.</div>'; return; }
   const rows=Object.values(doors).sort((a,b)=>a.d-b.d||a.kind.localeCompare(b.kind));
+  /* 2.3.6: Summen für das Bild „Adventskalender-Auswertung“ (nur Zahlen, keine Geräte) */
+  const byDoor={};rows.forEach(r=>{const b=byDoor[r.d]=byDoor[r.d]||{ok:0,no:0};b.ok+=r.ok;b.no+=r.no});
+  let hard=null;Object.keys(byDoor).forEach(k=>{const b=byDoor[k],m=b.ok+b.no;if(m<3)return;const p=advPct(b.ok,m);if(!hard||p<hard.p){let q="",ans="";try{const x=window.xmDoor?window.xmDoor(Number(k)):null;if(x){q=x.q;ans=x.opts[x.correct]||""}}catch(e){}hard={d:Number(k),p,q,a:ans}}});
+  window.ADV_STATS={year,people,n,all,R,T,byDoor,hard:hard&&hard.q?hard:null};
   box.innerHTML=note
     +'<div class="advTiles"><div><b>'+people+'</b><span>'+(people===1?"Gerät hat":"Geräte haben")+' mitgemacht</span></div><div><b>'+n+'</b><span>Antworten insgesamt</span></div></div>'
     +advRow("Alle Fragen",all)+advRow("📘 Regelfragen",R)+advRow("🏒 Mannschaftsfragen",T)
     +'<details class="advDoors"><summary>Je Türchen</summary><table><tr><th>Türchen</th><th>✓ richtig</th><th>✗ falsch</th><th>Quote</th></tr>'
     +rows.map(r=>'<tr><td>'+r.d+' · '+(r.kind==="T"?"🏒 Mannschaft":"📘 Regel")+'</td><td>'+r.ok+'</td><td>'+r.no+'</td><td>'+advPct(r.ok,r.ok+r.no)+' %</td></tr>').join("")
-    +'</table></details>';
+    +'</table></details>'
+    +'<button id="admAdvImg" class="action" type="button" style="margin-top:10px">📷 Auswertung als Bild für alle</button>';
+  document.getElementById("admAdvImg")?.addEventListener("click",()=>window.instaOpen&&window.instaOpen({adv:window.ADV_STATS},"adv"));
 }
 /* ===== 1.9.1.110: Veröffentlichen aus dem Admin-Bereich (Cloud Function deployControl → GitHub-Abläufe) ===== */
 const pubEl=id=>document.getElementById(id);

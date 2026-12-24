@@ -3660,3 +3660,6 @@ html.dv .g3Tabs{border-radius:0}html.dv .g3TabB{border-radius:0;font-family:var(
 /* 2.3.3: Intro-Video läuft schon während des Wartens auf den App-Code */
 #vIntro.viWait.viHasVid .viVid{animation-play-state:running!important}
 #vIntro.viHasVid .viVid{animation:viVidIn .15s forwards}
+
+/* 2.3.5: Spaßspiel-Plakette – feste Farben, in jedem Design gut lesbar */
+.xmBadge.gzFunBadge,html .xmBadge.gzFunBadge{background:#0b1a2c!important;color:#ffd54a!important}

@@ -2193,6 +2193,47 @@ function yearStats(y,grp){
   return {y,P,T,by,big,streak};
 }
 function yearReviewYear(d){d=d||new Date();return d.getMonth()===0?d.getFullYear()-1:d.getFullYear()}
+/* 2.3.6: Adventskalender-Auswertung als Bild (Daten aus dem Admin-Bereich, nur Summen – keine Geräte, keine Namen) */
+async function instaAdv(a){
+  const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
+  try{await Promise.all([document.fonts.load('100px "GrizzlyBrush"'),document.fonts.ready])}catch(e){}
+  const rink=await instaImg(instaRinkSrc()),pct=t=>{const n=t.ok+t.no;return n?Math.round(t.ok/n*100):0};
+  const WIN="#5fd18f",MID="#ffd54a",LOSS="#ff8a80",col=q=>q>=70?WIN:q>=45?MID:LOSS;
+  instaBg(c,W,H,rink);instaHead(c,W,"Auswertung "+a.year,"Advents","kalender");
+  instaFont(c,800,30);c.fillStyle=IC_.t2;c.textAlign="left";c.fillText("So habt ihr geraten – danke fürs Mitmachen!",62,272);
+  const glass=(x,y,w,h)=>{instaRR(c,x,y,w,h,26);c.fillStyle="rgba(10,16,26,.55)";c.fill();c.lineWidth=2;c.strokeStyle="rgba(255,255,255,.14)";c.stroke()};
+  const lbl=(t,x,y)=>{instaFont(c,800,21);instaSpace(c,3);c.fillStyle=IC_.t2;c.textAlign="left";c.fillText(t.toUpperCase(),x,y);instaSpace(c,0)};
+  /* Kennzahlen */
+  let y=306;const gap=14,tw=(W-96-2*gap)/3,th=128;
+  [[String(a.people),a.people===1?"Teilnehmer":"Teilnehmer"],[String(a.n),"Antworten"],[pct(a.all)+" %","richtig"]].forEach(([v,l],i)=>{const x=48+i*(tw+gap);glass(x,y,tw,th);
+    c.textAlign="center";c.save();c.shadowColor="rgba(0,0,0,.5)";c.shadowBlur=14;instaFont(c,900,62,true);c.fillStyle=i===2?col(pct(a.all)):"#fff";c.fillText(v,x+tw/2,y+74);c.restore();
+    instaFont(c,800,20);instaSpace(c,2);c.fillStyle=IC_.t2;c.fillText(l.toUpperCase(),x+tw/2,y+108);instaSpace(c,0)});
+  y+=th+18;
+  /* Regel- und Mannschaftsfragen */
+  glass(48,y,W-96,170);
+  [["Regelfragen",a.R],["Mannschaftsfragen",a.T]].forEach(([l,t],i)=>{const yy=y+56+i*68,q=pct(t),bw=W-96-64-420;
+    instaFont(c,800,27);c.fillStyle="#fff";c.textAlign="left";c.fillText(l,80,yy);
+    instaRR(c,80+290,yy-24,bw,30,15);c.fillStyle="rgba(255,255,255,.12)";c.fill();
+    if(q){instaRR(c,80+290,yy-24,Math.max(30,bw*q/100),30,15);c.fillStyle=col(q);c.fill()}
+    instaFont(c,900,32,true);c.fillStyle=col(q);c.textAlign="right";c.fillText(q+" %",W-80,yy)});
+  y+=170+18;
+  /* Türchen-Raster */
+  const by=a.byDoor||{},cols=8,cg=10,cw=(W-96-(cols-1)*cg)/cols,ch=78;
+  lbl("Richtig je Türchen",52,y+22);y+=36;
+  for(let d=1;d<=24;d++){const i=d-1,x=48+(i%cols)*(cw+cg),yy=y+Math.floor(i/cols)*(ch+cg),t=by[d],n=t?t.ok+t.no:0,q=n?Math.round(t.ok/n*100):null;
+    instaRR(c,x,yy,cw,ch,14);c.fillStyle=d===24?"rgba(255,213,74,.22)":q===null?"rgba(255,255,255,.06)":col(q)+"33";c.fill();c.lineWidth=2;c.strokeStyle=d===24?MID:q===null?"rgba(255,255,255,.12)":col(q);c.stroke();
+    c.textAlign="center";instaFont(c,800,18);c.fillStyle=IC_.t2;c.fillText(String(d),x+cw/2,yy+26);
+    instaFont(c,900,30,true);c.fillStyle=d===24?MID:q===null?IC_.t2:"#fff";c.fillText(d===24?"🎁":q===null?"–":q+"%",x+cw/2,yy+62)}
+  y+=3*(ch+cg)+8;
+  /* Härteste Frage */
+  const hard=a.hard;
+  if(hard){const hh=1236-y;glass(48,y,W-96,hh);lbl("Die härteste Nuss – Türchen "+hard.d,80,y+42);
+    instaFont(c,800,30);c.fillStyle="#fff";c.textAlign="left";const L=instaWrap(c,hard.q,W-96-64-170).slice(0,3);L.forEach((t,i)=>c.fillText(t,80,y+88+i*38));
+    if(hard.a){const ay=y+88+L.length*38+30;lbl("Richtige Antwort",80,ay);instaFont(c,800,28);c.fillStyle=WIN;c.textAlign="left";instaWrap(c,hard.a,W-96-64).slice(0,2).forEach((t,i)=>c.fillText(t,80,ay+40+i*36))}
+    instaFont(c,900,60,true);c.fillStyle=LOSS;c.textAlign="right";c.fillText(hard.p+" %",W-80,y+100);instaFont(c,700,20);c.fillStyle=IC_.t2;c.fillText("richtig",W-80,y+128)}
+  instaFoot(c,W,"Anonym ausgewertet · Frohe Weihnachten!");
+  return cv;
+}
 async function instaOpp(g){
   const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
   try{await Promise.all([document.fonts.load('100px "GrizzlyBrush"'),document.fonts.ready])}catch(e){}
@@ -2298,8 +2339,8 @@ async function instaOpen(g,type,pub=false){
   const body=m.querySelector("#instaBody"),hint=m.querySelector("#instaHint"),bS=m.querySelector("#instaShare"),bD=m.querySelector("#instaSave");
   /* 1.9.1.137: Kurzfassung des Spielberichts als Text zum Ergebnisbild */
   const capBox=m.querySelector("#instaCap"),capOn=m.querySelector("#instaCapOn"),capTx=m.querySelector("#instaCapTx"),bC=m.querySelector("#instaCopy");
-  const special=type==="table"||type==="year"||type==="weekend"||type==="opp";
-  m.querySelector("#instaTitle").textContent=type==="opp"?"Gegnercheck":type==="table"?"Tabelle als Bild":type==="year"?"Jahresrückblick"+(g&&g.grp?" "+g.grp:""):type==="weekend"?(g&&g.res?"Wochenend-Ergebnisse als Bild":"Wochenende als Bild"):"Social-Media-Bild";
+  const special=type==="table"||type==="year"||type==="weekend"||type==="opp"||type==="adv";
+  m.querySelector("#instaTitle").textContent=type==="adv"?"Adventskalender-Auswertung":type==="opp"?"Gegnercheck":type==="table"?"Tabelle als Bild":type==="year"?"Jahresrückblick"+(g&&g.grp?" "+g.grp:""):type==="weekend"?(g&&g.res?"Wochenend-Ergebnisse als Bild":"Wochenende als Bild"):"Social-Media-Bild";
   const cap=type==="result"?instaCaption(g,pub):"";
   capBox.hidden=!cap; bC.hidden=!cap; capTx.value=cap; capOn.checked=!!cap;
   capOn.onchange=()=>{capTx.disabled=!capOn.checked};capTx.disabled=false;
@@ -2308,9 +2349,9 @@ async function instaOpen(g,type,pub=false){
   bC.onclick=async()=>{if(await copyCap()){bC.textContent="✓ Kopiert";setTimeout(()=>bC.textContent="Text kopieren",1800)}else{capTx.focus();capTx.select()}};
   body.textContent="Bild wird erstellt …";hint.textContent="";bS.disabled=bD.disabled=true;m.hidden=false;m.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
   try{
-    const cv=type==="opp"?await instaOpp(g.game):type==="table"?await instaTable(g.team):type==="year"?await instaYear(g.year,g.grp):type==="weekend"?await instaWeekend(g):await instaDraw(g,type), blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+    const cv=type==="adv"?await instaAdv(g.adv):type==="opp"?await instaOpp(g.game):type==="table"?await instaTable(g.team):type==="year"?await instaYear(g.year,g.grp):type==="weekend"?await instaWeekend(g):await instaDraw(g,type), blob=await new Promise(r=>cv.toBlob(r,"image/png"));
     if(!blob)throw new Error("Bild konnte nicht erzeugt werden");
-    const name=type==="opp"?"young-grizzlys-gegnercheck-"+g.game.date+".png":type==="weekend"?"young-grizzlys-wochenende-"+(g.res?"ergebnisse-":"")+g.list[0].date+".png":type==="table"?"grizzlys-u15"+g.team.toLowerCase()+"-tabelle-"+new Date().toISOString().slice(0,10)+".png":type==="year"?"young-grizzlys-"+String(g.grp||"alle").toLowerCase()+"-jahresrueckblick-"+g.year+".png":"grizzlys-u15"+g.team.toLowerCase()+"-"+g.date+"-"+(g.cancelled?(g.postponed?"verlegt":"abgesagt"):type==="result"?"ergebnis":type==="moved"?"verlegung":"ankuendigung")+".png", file=new File([blob],name,{type:"image/png"}), url=URL.createObjectURL(blob);
+    const name=type==="adv"?"young-grizzlys-adventskalender-"+g.adv.year+".png":type==="opp"?"young-grizzlys-gegnercheck-"+g.game.date+".png":type==="weekend"?"young-grizzlys-wochenende-"+(g.res?"ergebnisse-":"")+g.list[0].date+".png":type==="table"?"grizzlys-u15"+g.team.toLowerCase()+"-tabelle-"+new Date().toISOString().slice(0,10)+".png":type==="year"?"young-grizzlys-"+String(g.grp||"alle").toLowerCase()+"-jahresrueckblick-"+g.year+".png":"grizzlys-u15"+g.team.toLowerCase()+"-"+g.date+"-"+(g.cancelled?(g.postponed?"verlegt":"abgesagt"):type==="result"?"ergebnis":type==="moved"?"verlegung":"ankuendigung")+".png", file=new File([blob],name,{type:"image/png"}), url=URL.createObjectURL(blob);
     body.innerHTML="";const img=new Image();img.src=url;img.alt="Vorschau des Bildes";img.className="instaPreview";body.appendChild(img);
     const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
     bS.hidden=!canShare;bS.disabled=false;bD.disabled=false;
@@ -2831,7 +2872,7 @@ function xmOn(){const c=document.documentElement.classList;return c.contains("xm
 function xmSeasonYear(d){d=d||new Date();return d.getMonth()===0?d.getFullYear()-1:d.getFullYear()}
 /* Letztes Spiel einer Mannschaft im laufenden Kalenderjahr bekommt im Weihnachts-Design eine Plakette */
 function xmBadge(g){
-  if(g&&g.fun)return `<span class="xmBadge">⭐ Gegner bisher ungeschlagen</span>`;
+  if(g&&g.fun)return `<span class="xmBadge gzFunBadge">⭐ Gegner bisher ungeschlagen</span>`;
   if(!xmOn())return "";
   const y=dt(g).getFullYear(); if(dt(g).getMonth()<10)return "";
   const last=ALL_GAMES.filter(x=>x.team===g.team&&!x.fun&&dt(x).getFullYear()===y).sort((a,b)=>dt(b)-dt(a))[0];
