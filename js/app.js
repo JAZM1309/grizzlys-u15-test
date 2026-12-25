@@ -3051,7 +3051,12 @@ renderNews();
   let data=null;
   try{const c=JSON.parse(localStorage.getItem(KEY)||"null");if(c&&typeof c==="object")data=c}catch(e){}
   function clean(list){return (Array.isArray(list)?list:[]).map(x=>({t:String(x&&x.t||"").replace(/\s+/g," ").trim().slice(0,200),a:String(x&&x.a||"").trim().slice(0,60),k:KINDS[x&&x.k]?x.k:"allgemein"})).filter(x=>x.t)}
-  function cur(){return {on:!data||data.on!==false,list:clean(data&&Array.isArray(data.list)?data.list:window.SPRUECHE_STANDARD)}}
+  /* 2.3.7: Die im Admin gespeicherte Liste (Stand 18.11.) kannte die neuen Standard-Sprüche nicht – dadurch kamen alte Sprüche wieder.
+     Jetzt: erst alle Standard-Sprüche, die in der gespeicherten Liste fehlen (also noch nie gezeigt wurden), dann die gespeicherte Liste
+     (inklusive eigener Sprüche). Doppelte fallen weg. */
+  function merged(saved){const std=clean(window.SPRUECHE_STANDARD);if(!saved)return std;const have=new Set(saved.map(x=>x.t.toLowerCase()));return std.filter(x=>!have.has(x.t.toLowerCase())).concat(saved)}
+  const SPR_MERGE_BIS=Date.UTC(2026,11,25); /* Listen, die der Admin ab heute speichert, gelten wieder genau so (Löschungen bleiben gelöscht) */
+  function cur(){const L=data&&Array.isArray(data.list)?clean(data.list):null;return {on:!data||data.on!==false,list:L&&data.saved>=SPR_MERGE_BIS?L:merged(L)}}
   const dayNo=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
   function situation(now){
     now=now||new Date(); const today=dayNo(now), mine=games.filter(g=>!g.cancelled);
@@ -3064,7 +3069,7 @@ renderNews();
   /* 2.2.1: Ohne Wiederholung – statt „Tag modulo Anzahl“ zählt die App ab dem 18.12.2026, wie oft jede Art schon dran war,
      und nimmt den nächsten Spruch der Liste. Sieg/Niederlage: derselbe Spruch am Spieltag und am Tag danach.
      Erst wenn eine Art aufgebraucht ist, beginnt sie wieder von vorn. */
-  const SPR_START=dayNo(new Date(2026,11,18));
+  const SPR_START=dayNo(new Date(2026,11,25)); /* 2.3.7: neu gestartet mit der ergänzten Liste */
   function counter(s,now){
     const today=dayNo(now), mine=games.filter(g=>!g.cancelled), byDay={};
     mine.forEach(g=>{const d=dayNo(dt(g));(byDay[d]=byDay[d]||[]).push(g)});
@@ -3088,7 +3093,7 @@ renderNews();
     box.hidden=false; box.dataset.k=q.sk;
     box.innerHTML=`<img class="spruchBear" src="logo.png" alt="" aria-hidden="true"><span class="spruchLab">${esc(LABEL[q.sk]||LABEL.allgemein)}</span><blockquote>„${esc(q.t)}“</blockquote>${q.a?`<figcaption>– ${esc(q.a)}</figcaption>`:""}`;
   }
-  window.setSprueche=function(o){data={ts:Date.now(),on:!o||o.on!==false,list:o&&Array.isArray(o.list)?clean(o.list):null};try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}render()};
+  window.setSprueche=function(o){data={ts:Date.now(),on:!o||o.on!==false,list:o&&Array.isArray(o.list)?clean(o.list):null,saved:Number(o&&o.saved)||0};try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}render()};
   window.spruchInfo={KINDS,clean,cur,situation,pick};
   window.renderSpruch=render;
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});

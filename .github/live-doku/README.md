@@ -50,6 +50,7 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.3.7.355 | – (nur Test) | 25.12.2026 | Sprüche ohne Wiederholung |
 | 2.3.6.354 | – (nur Test) | 25.12.2026 | Adventskalender-Auswertung als Bild |
 | 2.3.5.353 | – (nur Test) | 21.12.2026 | Plakette Spaßspiel lesbar |
 | 2.3.5.352 | – (nur Test) | 21.12.2026 | Spaßspiel Eltern & Trainer |
@@ -217,6 +218,10 @@ Letzte Stände (vollständige Liste und ältere Versionen: `README-ARCHIV.md`):
 | 1.36.0.186 | – (nur Test) | 12.11.2026 | Neue Funktion (U13, Young Grizzlys) |
 | 1.35.0.185 | – (nur Test) | 12.11.2026 | Neue Funktion |
 | 1.34.1.184 | – (nur Test) | 12.11.2026 | Kleine Ergänzung |
+
+## Version 2.3.7
+
+Spruch des Tages: Die im Admin gespeicherte Liste (Stand 18.11.) kannte die neuen Standard-Sprüche nicht, deshalb kamen alte Sprüche wieder. Jetzt kommen zuerst die noch nie gezeigten Standard-Sprüche, dann die gespeicherte Liste; Zählung neu ab 25.12.; ab jetzt im Admin gespeicherte Listen gelten unverändert
 
 ## Version 2.3.6
 

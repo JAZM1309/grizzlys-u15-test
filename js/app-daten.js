@@ -485,7 +485,7 @@ async function submitBugReport(){
       area,
       description,
       contact,
-      appVersion:"2.3.6.354",
+      appVersion:"2.3.7.355",
       platform:detectPlatform(),
       userAgent:navigator.userAgent||"",
       pushRegistered:getPushRegistrationStatus(),
@@ -1819,7 +1819,7 @@ async function loadSprueche(force){
     let c=null; try{c=JSON.parse(localStorage.getItem("grizzlysSprueche")||"null")}catch(e){}
     if(!force&&c&&c.ts&&Date.now()-c.ts<3*3600000)return;
     const s=await getDoc(doc(db,"appConfig","sprueche"));
-    if(s.exists()){const x=s.data()||{};window.setSprueche?.({on:x.on!==false,list:Array.isArray(x.list)?x.list:null})}
+    if(s.exists()){const x=s.data()||{};window.setSprueche?.({on:x.on!==false,list:Array.isArray(x.list)?x.list:null,saved:x.updatedAt&&x.updatedAt.toMillis?x.updatedAt.toMillis():0})}
     else window.setSprueche?.({on:true,list:null});
   }catch(err){console.warn("Sprüche konnten nicht geladen werden",err)}
 }
@@ -1868,7 +1868,7 @@ function adminSpruchEditor(){
   box.querySelector("[data-spr-reset]").onclick=()=>{if(!confirm("Die Liste durch die Standard-Sprüche ersetzen? Eigene Sprüche gehen dabei verloren (erst beim Speichern)."))return;spr.list=I.clean(window.SPRUECHE_STANDARD);spr.edit=-1;spr.form=false;changed()};
   box.querySelector("[data-spr-save]").onclick=async ev=>{
     const b=ev.currentTarget; b.disabled=true;
-    const list=I.clean(spr.list), local=()=>{window.setSprueche?.({on:spr.on,list});spr.dirty=false;spr.edit=-1;spr.form=false};
+    const list=I.clean(spr.list), local=()=>{window.setSprueche?.({on:spr.on,list,saved:Date.now()});spr.dirty=false;spr.edit=-1;spr.form=false};
     try{
       await setDoc(doc(db,"appConfig","sprueche"),{on:spr.on,list,updatedAt:serverTimestamp()});
       local(); alert("Gespeichert. Die Startseite zeigt die neue Liste ab sofort (bei anderen Geräten spätestens nach 3 Stunden).");

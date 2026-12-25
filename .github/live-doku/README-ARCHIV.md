@@ -8,6 +8,7 @@ Die Stände von 1.9.1.66 bis 1.9.1.140 hießen ursprünglich alle „1.9.1“ un
 
 | Neue Version | Alte Bezeichnung | Datum | Art |
 |---|---|---|---|
+| 2.3.7.355 | – (nur Test) | 25.12.2026 | Sprüche ohne Wiederholung |
 | 2.3.6.354 | – (nur Test) | 25.12.2026 | Adventskalender-Auswertung als Bild |
 | 2.3.5.353 | – (nur Test) | 21.12.2026 | Plakette Spaßspiel lesbar |
 | 2.3.5.352 | – (nur Test) | 21.12.2026 | Spaßspiel Eltern & Trainer |
